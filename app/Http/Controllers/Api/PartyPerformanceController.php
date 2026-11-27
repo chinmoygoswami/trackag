@@ -35,8 +35,15 @@ class PartyPerformanceController extends Controller
         }
 
         $isAdmin = $user->hasAnyRole(['master_admin', 'sub_admin']);
-        $stateId = $isAdmin ? ($validated['state_id'] ?? null) : $user->state_id;
-        $employeeId = $isAdmin ? ($validated['employee_id'] ?? null) : $user->id;
+        // Match the web report: own parties plus parties of direct reports.
+        $visibleUserIds = $isAdmin ? null : User::query()
+            ->where('reporting_to', $user->id)
+            ->pluck('id')
+            ->push($user->id)
+            ->unique()
+            ->all();
+        $stateId = $validated['state_id'] ?? null;
+        $employeeId = $validated['employee_id'] ?? null;
 
         $partiesQuery = Customer::query()
             ->with([
@@ -45,6 +52,7 @@ class PartyPerformanceController extends Controller
                 'user.state:id,name',
             ])
             ->whereNotNull('party_code')
+            ->when($visibleUserIds !== null, fn (Builder $query) => $query->whereIn('user_id', $visibleUserIds))
             ->when($stateId, function (Builder $query, int $stateId) {
                 $query->whereHas('user', fn (Builder $userQuery) => $userQuery->where('state_id', $stateId));
             })
@@ -210,9 +218,9 @@ class PartyPerformanceController extends Controller
                     'party_id' => $validated['party_id'] ?? null,
                 ],
                 'filters' => [
-                    'states' => $this->states($isAdmin, $user->state_id),
-                    'employees' => $this->employees($isAdmin, $user->id, $stateId),
-                    'parties' => $this->partyOptions($isAdmin, $user->id, $stateId, $employeeId),
+                    'states' => $this->states($visibleUserIds),
+                    'employees' => $this->employees($visibleUserIds, $stateId),
+                    'parties' => $this->partyOptions($visibleUserIds, $stateId, $employeeId),
                 ],
                 'summary' => [
                     'total_parties' => $items->count(),
@@ -222,21 +230,23 @@ class PartyPerformanceController extends Controller
         ]);
     }
 
-    private function states(bool $isAdmin, ?int $userStateId)
+    private function states(?array $visibleUserIds)
     {
         return State::query()
             ->where('status', 1)
-            ->when(! $isAdmin, fn (Builder $query) => $query->whereKey($userStateId))
+            ->when($visibleUserIds !== null, fn (Builder $query) => $query->whereIn(
+                'id', User::query()->select('state_id')->whereIn('id', $visibleUserIds)
+            ))
             ->orderBy('name')
             ->get(['id', 'name']);
     }
 
-    private function employees(bool $isAdmin, int $userId, ?int $stateId)
+    private function employees(?array $visibleUserIds, ?int $stateId)
     {
         return User::query()
             ->where('status', 'Active')
             ->where('is_active', 1)
-            ->when(! $isAdmin, fn (Builder $query) => $query->whereKey($userId))
+            ->when($visibleUserIds !== null, fn (Builder $query) => $query->whereIn('id', $visibleUserIds))
             ->when($stateId, fn (Builder $query, int $stateId) => $query->where('state_id', $stateId))
             ->where(function (Builder $query) {
                 $query->whereNull('user_level')
@@ -246,11 +256,11 @@ class PartyPerformanceController extends Controller
             ->get(['id', 'name', 'state_id']);
     }
 
-    private function partyOptions(bool $isAdmin, int $userId, ?int $stateId, ?int $employeeId)
+    private function partyOptions(?array $visibleUserIds, ?int $stateId, ?int $employeeId)
     {
         return Customer::query()
             ->whereNotNull('party_code')
-            ->when(! $isAdmin, fn (Builder $query) => $query->where('user_id', $userId))
+            ->when($visibleUserIds !== null, fn (Builder $query) => $query->whereIn('user_id', $visibleUserIds))
             ->when($stateId, function (Builder $query, int $stateId) {
                 $query->whereHas('user', fn (Builder $userQuery) => $userQuery->where('state_id', $stateId));
             })
