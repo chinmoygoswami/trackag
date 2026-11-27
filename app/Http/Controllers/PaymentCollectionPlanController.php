@@ -58,8 +58,10 @@ class PaymentCollectionPlanController extends Controller
         }
 
         $user = $request->user();
+        $canViewAllParties = $user->hasRole('sub_admin');
         $employees = User::query()
-            ->where(fn (Builder $employees) => $employees->whereKey($user->id)->orWhere('reporting_to', $user->id))
+            ->when(! $canViewAllParties, fn (Builder $query) => $query
+                ->where(fn (Builder $employees) => $employees->whereKey($user->id)->orWhere('reporting_to', $user->id)))
             ->pluck('name', 'id')->sort(SORT_NATURAL | SORT_FLAG_CASE);
 
         $view = $filters['view'] ?? 'party';
@@ -73,12 +75,17 @@ class PaymentCollectionPlanController extends Controller
 
         $assignedEmployees = $employees->keys();
         $customers = $this->activeParties()
-            ->where(fn (Builder $parties) => $parties->whereIn('user_id', $assignedEmployees)->orWhereIn('id', $reviews->keys()))
+            ->when(! $canViewAllParties, fn (Builder $query) => $query
+                ->where(fn (Builder $parties) => $parties->whereIn('user_id', $assignedEmployees)->orWhereIn('id', $reviews->keys())))
             ->with(['user:id,name,reporting_to,company_id', 'user.reportingManager:id,name', 'state:id,name'])
             ->orderBy('agro_name')->orderBy('id')
             ->get(['id', 'agro_name', 'party_code', 'user_id', 'state_id']);
 
-        $employees = $employees->union($customers->pluck('user.name', 'user_id'))->sort(SORT_NATURAL | SORT_FLAG_CASE);
+        $employees = $employees->union($customers->whereNotNull('user_id')->pluck('user.name', 'user_id'));
+        if ($canViewAllParties && $customers->contains(fn ($party) => $party->user === null)) {
+            $employees->put(0, 'Unassigned');
+        }
+        $employees = $employees->sort(SORT_NATURAL | SORT_FLAG_CASE);
         $states = $customers->mapWithKeys(fn ($party) => [
             ($party->state?->id ?? 0) => ($party->state?->name ?? 'Unassigned'),
         ])->sort(SORT_NATURAL | SORT_FLAG_CASE);
@@ -89,7 +96,7 @@ class PaymentCollectionPlanController extends Controller
         )->values();
 
         $partyRows = $this->reportRows($selected, $months, $from, $to, $current, $user);
-        $rows = $partyRows->whereIn('employee_id', $assignedEmployees);
+        $rows = $canViewAllParties ? $partyRows : $partyRows->whereIn('employee_id', $assignedEmployees);
         $reportPartyCount = $rows->count();
         $usesReportingManager = $this->reportingManagerExists($user);
         $totals = $this->totals($rows, $months);

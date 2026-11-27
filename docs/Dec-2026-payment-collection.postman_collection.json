@@ -58,7 +58,7 @@
           }
         ],
         "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1",
-        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans."
+        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
       },
       "response": [
         {
@@ -83,7 +83,8 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1"
+            "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1",
+            "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
           },
           "status": "OK",
           "code": 200,
@@ -401,7 +402,7 @@
           }
         ],
         "url": "{{base_url}}/api/payment-collection-plans/dashboard?month={{collection_month}}&page=1",
-        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans."
+        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
       },
       "response": [
         {
@@ -426,7 +427,8 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/api/payment-collection-plans/dashboard?month=2026-11&search=Agro&page=1"
+            "url": "{{base_url}}/api/payment-collection-plans/dashboard?month=2026-11&search=Agro&page=1",
+            "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
           },
           "status": "OK",
           "code": 200,

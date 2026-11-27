@@ -2814,7 +2814,7 @@
         },
         {
             "name": "Payment Collection Plans - Mobile APIs",
-            "description": "Payment collection planning and mobile dashboard APIs. All requests require the existing mobile_token and company_code; use an existing Mobile Login request first. Set collection-specific IDs, review versions and months to valid tenant values. Only future months can be submitted, and approvals follow the existing reporting hierarchy. Sample responses are illustrative. Full request/response and screen mapping documentation: docs/payment-collection-api-dec-2026.md. Existing Tally payment-credit APIs remain unchanged. Save as draft uses separate private storage; save_as=final (default) retains existing submission and approval rules. No new tables or migrations are required; preserve private draft files across deployments. See the Dec 2026 guide for complete examples.",
+            "description": "Payment collection planning and mobile dashboard APIs. All requests require the existing mobile_token and company_code; use an existing Mobile Login request first. Set collection-specific IDs, review versions and months to valid tenant values. Only future months can be submitted, and approvals follow the existing reporting hierarchy. Sample responses are illustrative. Full request/response and screen mapping documentation: docs/payment-collection-api-dec-2026.md. Existing Tally payment-credit APIs remain unchanged. Save as draft uses separate private storage; save_as=final (default) retains existing submission and approval rules. No new tables or migrations are required; preserve private draft files across deployments. See the Dec 2026 guide for complete examples. Draft storage is file-based under storage/app/private/payment-collection-drafts, scoped by tenant database and logged-in user. No new tables, columns or migrations are needed. Draft IDs are UUID strings and cannot be used for approval; submitted-plan IDs remain numeric. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights.",
             "item": [
                 {
                     "name": "Mobile screen dashboard",
@@ -2879,7 +2879,7 @@
                                 }
                             ]
                         },
-                        "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans."
+                        "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. submission_status and submitted_amount expose the underlying submission separately from draft status/input_amount. Draft amounts never increase approved target totals. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                     },
                     "response": [
                         {
@@ -2904,7 +2904,8 @@
                                         "value": "application/json"
                                     }
                                 ],
-                                "url": "{{base_url}}/api/payment-collection-plans/dashboard?month=2026-11&search=Agro&page=1"
+                                "url": "{{base_url}}/api/payment-collection-plans/dashboard?month=2026-11&search=Agro&page=1",
+                                "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. submission_status and submitted_amount expose the underlying submission separately from draft status/input_amount. Draft amounts never increase approved target totals. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                             },
                             "status": "OK",
                             "code": 200,
@@ -2979,7 +2980,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals."
+                                "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. submission_status and submitted_amount expose the underlying submission separately from draft status/input_amount. Draft amounts never increase approved target totals. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                             },
                             "status": "Unauthorized",
                             "code": 401,
@@ -3054,7 +3055,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals."
+                                "description": "Screen-ready selected-month cards, three-month trend (oldest first), searchable party rows, city/state, footer totals, dropdown options and edit permissions. Search matches party name/code before pagination and applies to totals. Outstanding uses latest closing; monthly and planning snapshots are exposed separately. Achievement uses actual / approved planned * 100, or null with no target. Pending collection is max(approved target - actual, 0). Honor row can_edit; pending submissions do not increase approved totals. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. submission_status and submitted_amount expose the underlying submission separately from draft status/input_amount. Draft amounts never increase approved target totals. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                             },
                             "status": "Service Unavailable",
                             "code": 503,
@@ -3133,7 +3134,7 @@
                                 }
                             ]
                         },
-                        "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans."
+                        "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                     },
                     "response": [
                         {
@@ -3158,7 +3159,8 @@
                                         "value": "application/json"
                                     }
                                 ],
-                                "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1"
+                                "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1",
+                                "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                             },
                             "status": "OK",
                             "code": 200,
@@ -3235,7 +3237,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view."
+                                "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                             },
                             "status": "Unauthorized",
                             "code": 401,
@@ -3312,7 +3314,7 @@
                                         }
                                     ]
                                 },
-                                "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view."
+                                "description": "Read the existing web-equivalent report, outstanding snapshots, monthly plans, actual collections, totals, dropdowns and review versions. view accepts party, employee, state or month. Month ranges allow up to 12 inclusive months. Optional filters only narrow authenticated user/team scope. Pagination is 30 detail rows per page; totals cover all matching report rows. Review metadata is available in party view. Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
                             },
                             "status": "Service Unavailable",
                             "code": 503,
@@ -3367,7 +3369,7 @@
                                 }
                             }
                         },
-                        "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval."
+                        "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                     },
                     "response": [
                         {
@@ -3401,7 +3403,8 @@
                                             "language": "json"
                                         }
                                     }
-                                }
+                                },
+                                "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                             },
                             "status": "OK",
                             "code": 200,
@@ -3454,7 +3457,7 @@
                                         }
                                     }
                                 },
-                                "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing."
+                                "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                             },
                             "status": "Unauthorized",
                             "code": 401,
@@ -3507,7 +3510,7 @@
                                         }
                                     }
                                 },
-                                "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing."
+                                "description": "Submit or edit a target for an active web party owned by the logged-in mobile user. Only future months are editable. Amounts allow 13 whole digits and two decimals, including zero. Successful responses are pending approval; approved and forwarded plans remain locked. The server captures outstanding using the existing logic. Use the same POST for editing. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                             },
                             "status": "Service Unavailable",
                             "code": 503,
@@ -3563,7 +3566,7 @@
                                 }
                             }
                         },
-                        "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval."
+                        "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                     },
                     "response": [
                         {
@@ -3597,7 +3600,8 @@
                                             "language": "json"
                                         }
                                     }
-                                }
+                                },
+                                "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                             },
                             "status": "OK",
                             "code": 200,
@@ -3651,7 +3655,7 @@
                                         }
                                     }
                                 },
-                                "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending."
+                                "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                             },
                             "status": "Unauthorized",
                             "code": 401,
@@ -3705,7 +3709,7 @@
                                         }
                                     }
                                 },
-                                "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending."
+                                "description": "Batch-submit edited mobile party inputs, with 1–360 rows and each customer appearing once. Each row uses the existing single-submit ownership, future-month, snapshot, lock and approval workflow. Format validation happens before writes; valid rows are processed in independent transactions. HTTP 200 may contain partial failures: inspect saved, failed and each result.success. Refresh after saving; successful rows remain pending approval. Replace/remove the second example customer before sending. Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval. Successful final submissions clear only the matching private draft amount; failed submissions retain drafts. Final save still means pending approval, not approved."
                             },
                             "status": "Service Unavailable",
                             "code": 503,
@@ -3796,7 +3800,8 @@
                                             "language": "json"
                                         }
                                     }
-                                }
+                                },
+                                "description": "Approve or forward a target using the latest ID and submission_version from your authorized report/dashboard review object. Set collection_plan_id and collection_submission_version before sending. decision accepts approve only. Current/past-month reviews must retain the submitted amount. Refresh after review because forwarding changes the version."
                             },
                             "status": "OK",
                             "code": 200,
@@ -3839,7 +3844,8 @@
                                             "language": "json"
                                         }
                                     }
-                                }
+                                },
+                                "description": "Approve or forward a target using the latest ID and submission_version from your authorized report/dashboard review object. Set collection_plan_id and collection_submission_version before sending. decision accepts approve only. Current/past-month reviews must retain the submitted amount. Refresh after review because forwarding changes the version."
                             },
                             "status": "OK",
                             "code": 200,
@@ -4039,7 +4045,8 @@
                                             "language": "json"
                                         }
                                     }
-                                }
+                                },
+                                "description": "Approve/forward 1–360 targets at their submitted amounts. Object keys are plan IDs and values are latest submission UUIDs. Replace both example IDs/versions or remove entries you do not need. Processing is independent per target; HTTP 200 can include skipped entries. Refresh the report after completion."
                             },
                             "status": "OK",
                             "code": 200,
@@ -4202,7 +4209,7 @@
                                 }
                             }
                         },
-                        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
+                        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                     },
                     "response": [
                         {
@@ -4246,7 +4253,7 @@
                                         }
                                     }
                                 },
-                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
+                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                             },
                             "status": "OK",
                             "code": 200,
@@ -4299,7 +4306,7 @@
                                         }
                                     }
                                 },
-                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
+                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                             },
                             "status": "Service Unavailable",
                             "code": 503,
@@ -4355,7 +4362,7 @@
                                 }
                             }
                         },
-                        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
+                        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                     },
                     "response": [
                         {
@@ -4400,7 +4407,7 @@
                                         }
                                     }
                                 },
-                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
+                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                             },
                             "status": "OK",
                             "code": 200,
@@ -4454,7 +4461,7 @@
                                         }
                                     }
                                 },
-                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
+                                "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                             },
                             "status": "Service Unavailable",
                             "code": 503,
@@ -4516,7 +4523,7 @@
                                 }
                             ]
                         },
-                        "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission."
+                        "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                     },
                     "response": [
                         {
@@ -4567,7 +4574,7 @@
                                         }
                                     ]
                                 },
-                                "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission."
+                                "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                             },
                             "status": "OK",
                             "code": 200,
@@ -4627,7 +4634,7 @@
                                         }
                                     ]
                                 },
-                                "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission."
+                                "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission. Drafts persist in private server-side JSON files, isolated by tenant/user. Draft IDs are UUID strings. Keep the storage directory writable and persistent; on multiple servers use shared persistent storage with file locking. No database migration is needed."
                             },
                             "status": "Service Unavailable",
                             "code": 503,

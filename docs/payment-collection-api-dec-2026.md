@@ -26,7 +26,7 @@ All routes require tenant authentication. Writes enforce ownership or reviewer s
 
 ## Existing business logic
 
-- Parties must be active and have `type=web`. A user can submit only for parties assigned to that user. Reports include the user and direct reports, plus review-only rows where the existing sub-admin fallback permits review.
+- Parties must be active and have `type=web`. A user can submit only for parties assigned to that user. Sub-admins can view all active web parties within the current tenant, including other employees' parties and unassigned parties. Other users see their own/direct reports' parties and any authorized review-only rows. Viewing all parties does not grant submission or approval rights.
 - Targets can be submitted or edited only for months after the server's current month. During November 2026, December 2026 is valid. During December 2026, use January 2027 or later. Report ranges are limited to 12 inclusive months; submission itself has no 12-month horizon restriction.
 - Amounts are non-negative, at most 13 whole digits and two decimals. Zero is valid. The existing workflow does not cap targets at outstanding, require outstanding to be positive, or require a matching Tally ledger.
 - Each customer/month has one record. Submission locks the owned customer, upserts the record and atomically updates the pending amount with a new version. Approved targets cannot be edited. The same owner's pending submission can be edited until forwarded. A new owner can supersede an unapproved pending submission from the former owner.
@@ -765,3 +765,9 @@ If the directory cannot be created or written, explicit draft saves and draft li
 ```
 
 Invalid `save_as` values return 422 validation errors keyed by `save_as`. Draft ownership failures return 404, and draft month/amount/approved/forwarded errors follow the existing planning validation rules. All requests use the same Bearer token, X-Company-Code and JSON headers documented above.
+
+## Sub admin report visibility
+
+Users with role `sub_admin` can view every active `type=web` party within the current tenant on the web payment collection page and the shared mobile report/dashboard APIs. Party lists, employee/state filter options, summaries, group totals and pagination use that expanded read scope. The employee option `0` filters unassigned parties. Other users retain their existing own/direct-report and authorized-review scope.
+
+Submission and draft saves remain restricted to parties owned by the logged-in user. Approval routing and reviewer authorization remain unchanged; drafts stay private to their owner. No new tables or migrations are introduced by this visibility change.
