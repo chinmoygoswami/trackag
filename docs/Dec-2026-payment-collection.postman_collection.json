@@ -1,0 +1,947 @@
+{
+  "info": {
+    "name": "Dec 2026 Payment Collection Mobile APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Separate mobile JSON endpoints using the existing web collection planning workflow. See payment-collection-api-dec-2026.md for complete rules and error responses."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "company_code",
+      "value": ""
+    },
+    {
+      "key": "mobile_token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "42"
+    },
+    {
+      "key": "plan_id",
+      "value": "7"
+    },
+    {
+      "key": "submission_version",
+      "value": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "key": "collection_month",
+      "value": "2026-12"
+    }
+  ],
+  "item": [
+    {
+      "name": "Report",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1",
+        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans."
+      },
+      "response": [
+        {
+          "name": "Payment collection plans retrieved.",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1"
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Payment collection plans retrieved.\",\n  \"data\": {\n    \"current_month\": \"2026-11\",\n    \"filters\": {\n      \"from_month\": \"2026-12\",\n      \"to_month\": \"2026-12\",\n      \"view\": \"party\",\n      \"page\": \"1\"\n    },\n    \"view\": \"party\",\n    \"months\": [\n      {\n        \"month\": \"2026-12\",\n        \"label\": \"December 2026\"\n      }\n    ],\n    \"employees\": [\n      {\n        \"id\": 10,\n        \"name\": \"Employee One\"\n      }\n    ],\n    \"states\": [\n      {\n        \"id\": 5,\n        \"name\": \"Gujarat\"\n      }\n    ],\n    \"customers\": [\n      {\n        \"id\": 42,\n        \"name\": \"Example Agro\",\n        \"code\": \"P42\",\n        \"employee_id\": 10,\n        \"state_id\": 5,\n        \"can_submit\": true\n      }\n    ],\n    \"items\": [\n      {\n        \"id\": 42,\n        \"name\": \"Example Agro\",\n        \"code\": \"P42\",\n        \"employee_id\": 10,\n        \"can_submit\": true,\n        \"employee\": \"Employee One\",\n        \"state_id\": 5,\n        \"state\": \"Gujarat\",\n        \"closing\": \"50000.00\",\n        \"balance_date\": \"27 Nov 2026\",\n        \"monthly\": {\n          \"2026-12\": {\n            \"monthly_outstanding\": \"50000.00\",\n            \"outstanding\": \"50000.00\",\n            \"planned\": \"0.00\",\n            \"actual\": 0,\n            \"approved\": false,\n            \"forwarded\": false,\n            \"forwarded_amount\": null,\n            \"pending_approver\": \"Manager One\",\n            \"pending\": true,\n            \"own_pending_amount\": \"25000.00\",\n            \"can_edit\": true,\n            \"review\": null,\n            \"draft_amount\": null,\n            \"draft_updated_at\": null\n          }\n        }\n      }\n    ],\n    \"totals\": {\n      \"closing\": 50000,\n      \"monthly\": {\n        \"2026-12\": {\n          \"monthly_outstanding\": 50000,\n          \"planned\": 0,\n          \"actual\": 0\n        }\n      }\n    },\n    \"groups\": [],\n    \"accuracy\": null,\n    \"report_party_count\": 1,\n    \"pending_approval_count\": 0,\n    \"uses_reporting_manager\": true,\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 30,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Submit or edit own plan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"collection_month\": \"{{collection_month}}\",\n  \"planned_amount\": \"25000.00\",\n  \"save_as\": \"final\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": " Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval."
+      },
+      "response": [
+        {
+          "name": "Collection target submitted to your reporting manager for approval.",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"collection_month\": \"{{collection_month}}\",\n  \"planned_amount\": \"25000.00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection target submitted to your reporting manager for approval.\",\n  \"data\": {\n    \"id\": 7,\n    \"customer_id\": 42,\n    \"collection_month\": \"2026-12\",\n    \"planned_amount\": \"0.00\",\n    \"pending_amount\": \"25000.00\",\n    \"outstanding_at_planning\": \"50000.00\",\n    \"previous_month_end_outstanding\": null,\n    \"status\": \"pending\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Review target",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans/{{plan_id}}/review",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"submission_version\": \"{{submission_version}}\",\n  \"planned_amount\": \"25000.00\",\n  \"decision\": \"approve\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Collection target approved.",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/{{plan_id}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submission_version\": \"{{submission_version}}\",\n  \"planned_amount\": \"25000.00\",\n  \"decision\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection target approved.\",\n  \"data\": {\n    \"status\": \"approved\",\n    \"next_reviewer\": null\n  }\n}"
+        },
+        {
+          "name": "Collection target forwarded to Manager Two for approval.",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/{{plan_id}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submission_version\": \"{{submission_version}}\",\n  \"planned_amount\": \"25000.00\",\n  \"decision\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection target forwarded to Manager Two for approval.\",\n  \"data\": {\n    \"status\": \"forwarded\",\n    \"next_reviewer\": {\n      \"id\": 30,\n      \"name\": \"Manager Two\"\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Bulk review",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans/bulk-review",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plans\": {\n    \"{{plan_id}}\": \"{{submission_version}}\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Collection target review completed.",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/bulk-review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plans\": {\n    \"{{plan_id}}\": \"{{submission_version}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection target review completed.\",\n  \"data\": {\n    \"approved\": 1,\n    \"forwarded\": 0,\n    \"skipped\": 1,\n    \"warning\": \"They are no longer awaiting your approval.\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Mobile screen dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans/dashboard?month={{collection_month}}&page=1",
+        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans."
+      },
+      "response": [
+        {
+          "name": "Example response",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/dashboard?month=2026-11&search=Agro&page=1"
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Payment collection dashboard retrieved.\",\n  \"data\": {\n    \"selected_month\": \"2026-11\",\n    \"month_label\": \"November 2026\",\n    \"current_month\": \"2026-11\",\n    \"can_plan_selected_month\": false,\n    \"filters\": {\n      \"month\": \"2026-11\",\n      \"search\": \"Agro\",\n      \"page\": \"1\"\n    },\n    \"summary\": {\n      \"total_outstanding\": 325000,\n      \"monthly_outstanding\": 320000,\n      \"collection_target\": 100000,\n      \"collected_amount\": 31000,\n      \"pending_collection\": 69000,\n      \"achievement_percent\": 31,\n      \"submitted_amount_awaiting_approval\": 0\n    },\n    \"monthly_trend\": [\n      {\n        \"month\": \"2026-09\",\n        \"label\": \"Sep 2026\",\n        \"planned_amount\": 100000,\n        \"collected_amount\": 85000,\n        \"pending_collection\": 15000,\n        \"achievement_percent\": 85.0\n      },\n      {\n        \"month\": \"2026-10\",\n        \"label\": \"Oct 2026\",\n        \"planned_amount\": 100000,\n        \"collected_amount\": 90000,\n        \"pending_collection\": 10000,\n        \"achievement_percent\": 90.0\n      },\n      {\n        \"month\": \"2026-11\",\n        \"label\": \"Nov 2026\",\n        \"planned_amount\": 100000,\n        \"collected_amount\": 31000,\n        \"pending_collection\": 69000,\n        \"achievement_percent\": 31.0\n      }\n    ],\n    \"parties\": [\n      {\n        \"customer_id\": 42,\n        \"name\": \"Example Agro\",\n        \"code\": \"P42\",\n        \"city\": \"Indore\",\n        \"state\": \"Madhya Pradesh\",\n        \"employee\": \"Employee One\",\n        \"latest_outstanding\": \"325000.00\",\n        \"outstanding_amount\": \"325000.00\",\n        \"monthly_outstanding\": \"320000.00\",\n        \"outstanding_at_planning\": \"330000.00\",\n        \"collection_plan\": \"100000.00\",\n        \"input_amount\": \"100000.00\",\n        \"collected_amount\": 31000,\n        \"pending_collection\": 69000,\n        \"achievement_percent\": 31,\n        \"can_edit\": false,\n        \"status\": \"approved\",\n        \"pending_approver\": \"Manager One\",\n        \"review\": null,\n        \"draft_amount\": null,\n        \"draft_updated_at\": null,\n        \"has_draft\": false,\n        \"submission_status\": \"approved\",\n        \"submitted_amount\": null\n      }\n    ],\n    \"footer_totals\": {\n      \"outstanding_amount\": 325000,\n      \"monthly_outstanding\": 320000,\n      \"collection_plan\": 100000,\n      \"collected_amount\": 31000,\n      \"achievement_percent\": 31\n    },\n    \"filter_options\": {\n      \"employees\": [\n        {\n          \"id\": 10,\n          \"name\": \"Employee One\"\n        }\n      ],\n      \"states\": [\n        {\n          \"id\": 5,\n          \"name\": \"Madhya Pradesh\"\n        }\n      ]\n    },\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 30,\n      \"total\": 1,\n      \"last_page\": 1\n    },\n    \"pending_approval_count\": 0\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Save Collection Plan",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans/bulk-store",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plans\": [\n    {\n      \"customer_id\": \"{{customer_id}}\",\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"25000.00\"\n    },\n    {\n      \"customer_id\": 43,\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"10000.00\"\n    }\n  ],\n  \"save_as\": \"final\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": " Final save submits for existing approval. save_as is optional and defaults to final; use draft to save privately without approval."
+      },
+      "response": [
+        {
+          "name": "Example response",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/bulk-store",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plans\": [\n    {\n      \"customer_id\": \"{{customer_id}}\",\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"25000.00\"\n    },\n    {\n      \"customer_id\": 43,\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"10000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan submissions processed.\",\n  \"data\": {\n    \"saved\": 1,\n    \"failed\": 1,\n    \"results\": [\n      {\n        \"index\": 0,\n        \"customer_id\": 42,\n        \"success\": true,\n        \"message\": \"Collection target submitted to your reporting manager for approval.\",\n        \"data\": {\n          \"id\": 7,\n          \"customer_id\": 42,\n          \"collection_month\": \"2026-12\",\n          \"planned_amount\": \"0.00\",\n          \"pending_amount\": \"25000.00\",\n          \"outstanding_at_planning\": \"325000.00\",\n          \"previous_month_end_outstanding\": null,\n          \"status\": \"pending\"\n        }\n      },\n      {\n        \"index\": 1,\n        \"customer_id\": 43,\n        \"success\": false,\n        \"status\": 404,\n        \"message\": \"Party not found or unavailable for planning.\"\n      }\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Save Collection Plan as Draft",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"collection_month\": \"{{collection_month}}\",\n  \"planned_amount\": \"25000.00\",\n  \"save_as\": \"draft\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+      },
+      "response": [
+        {
+          "name": "Draft saved",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"collection_month\": \"{{collection_month}}\",\n  \"planned_amount\": \"25000.00\",\n  \"save_as\": \"draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan saved as draft.\",\n  \"data\": {\n    \"id\": 99,\n    \"customer_id\": 42,\n    \"collection_month\": \"2026-12\",\n    \"planned_amount\": \"25000.00\",\n    \"status\": \"draft\",\n    \"updated_at\": \"2026-11-28 09:00:00\"\n  }\n}"
+        },
+        {
+          "name": "Draft migration required",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"collection_month\": \"{{collection_month}}\",\n  \"planned_amount\": \"25000.00\",\n  \"save_as\": \"draft\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Save Multiple Collection Drafts",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/payment-collection-plans/bulk-store",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"save_as\": \"draft\",\n  \"plans\": [\n    {\n      \"customer_id\": \"{{customer_id}}\",\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"25000.00\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+      },
+      "response": [
+        {
+          "name": "Draft saved",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/bulk-store",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"save_as\": \"draft\",\n  \"plans\": [\n    {\n      \"customer_id\": \"{{customer_id}}\",\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"25000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan submissions processed.\",\n  \"data\": {\n    \"saved\": 1,\n    \"failed\": 0,\n    \"results\": [\n      {\n        \"index\": 0,\n        \"customer_id\": 42,\n        \"success\": true,\n        \"message\": \"Collection plan saved as draft.\",\n        \"data\": {\n          \"id\": 99,\n          \"customer_id\": 42,\n          \"collection_month\": \"2026-12\",\n          \"planned_amount\": \"25000.00\",\n          \"status\": \"draft\",\n          \"updated_at\": \"2026-11-28 09:00:00\"\n        }\n      }\n    ]\n  }\n}"
+        },
+        {
+          "name": "Draft migration required",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/payment-collection-plans/bulk-store",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"save_as\": \"draft\",\n  \"plans\": [\n    {\n      \"customer_id\": \"{{customer_id}}\",\n      \"collection_month\": \"{{collection_month}}\",\n      \"planned_amount\": \"25000.00\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "My Collection Plan Drafts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mobile_token}}"
+          },
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/payment-collection-plans/drafts?collection_month={{collection_month}}&page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "payment-collection-plans",
+            "drafts"
+          ],
+          "query": [
+            {
+              "key": "collection_month",
+              "value": "{{collection_month}}"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission."
+      },
+      "response": [
+        {
+          "name": "Private drafts",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/drafts?collection_month={{collection_month}}&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "drafts"
+              ],
+              "query": [
+                {
+                  "key": "collection_month",
+                  "value": "{{collection_month}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan drafts retrieved.\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 99,\n        \"customer_id\": 42,\n        \"collection_month\": \"2026-12\",\n        \"planned_amount\": \"25000.00\",\n        \"status\": \"draft\",\n        \"updated_at\": \"2026-11-28 09:00:00\"\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 30,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+        },
+        {
+          "name": "Draft migration required",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/drafts?collection_month={{collection_month}}&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "drafts"
+              ],
+              "query": [
+                {
+                  "key": "collection_month",
+                  "value": "{{collection_month}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "customer_id",
+                  "value": "{{customer_id}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List only your private drafts for active parties still assigned to you. Optional collection_month, customer_id and page filters. Draft IDs cannot be used for approval. Readable older drafts remain subject to future-month rules on submission."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.\"\n}"
+        }
+      ]
+    }
+  ]
+}

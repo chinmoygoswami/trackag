@@ -138,13 +138,18 @@ class PaymentCollectionPlanController extends Controller
         );
         $parties->withQueryString();
 
-        return view('admin.party.payment-collection-plan', compact(
+        return $this->reportResponse($request, compact(
             'filters', 'current', 'from', 'to', 'months', 'customers', 'employees', 'states',
-            'parties', 'totals', 'groups', 'view', 'accuracy', 'reportPartyCount', 'pendingApprovalCount', 'reviews', 'usesReportingManager'
+            'parties', 'totals', 'groups', 'view', 'accuracy', 'reportPartyCount', 'pendingApprovalCount', 'reviews', 'usesReportingManager', 'rows', 'detailRows'
         ));
     }
 
-    private function planStorageAvailable(): bool
+    protected function reportResponse(Request $request, array $data)
+    {
+        return view('admin.party.payment-collection-plan', $data);
+    }
+
+    protected function planStorageAvailable(): bool
     {
         $plan = new PaymentCollectionPlan;
 
@@ -220,9 +225,14 @@ class PaymentCollectionPlanController extends Controller
 
         $reviewer = $this->reportingManagerExists($user) ? 'your reporting manager' : 'a sub admin';
 
+        return $this->submissionResponse($request, 'Collection target submitted to '.$reviewer.' for approval.');
+    }
+
+    protected function submissionResponse(Request $request, string $message)
+    {
         return redirect()->route('payment-collection-plan.index', $request->only([
             'from_month', 'to_month', 'employee', 'state', 'party', 'page',
-        ]))->with('plan_status', 'Collection target submitted to '.$reviewer.' for approval.');
+        ]))->with('plan_status', $message);
     }
 
     private function latestOutstanding(ConnectionInterface $connection, ?string $partyCode, ?string $partyName): ?string
@@ -249,6 +259,11 @@ class PaymentCollectionPlanController extends Controller
 
         $next = $this->approvePendingTarget($request->user(), $plan, $validated['submission_version'], $validated['planned_amount']);
 
+        return $this->reviewResponse($next);
+    }
+
+    protected function reviewResponse(?User $next)
+    {
         return back()->with('plan_status', $next
             ? 'Collection target forwarded to '.$next->name.' for approval.'
             : 'Collection target approved.');
@@ -285,6 +300,11 @@ class PaymentCollectionPlanController extends Controller
             }
         }
 
+        return $this->bulkReviewResponse($approved, $forwarded, $skipped, $warning);
+    }
+
+    protected function bulkReviewResponse(int $approved, int $forwarded, int $skipped, ?string $warning)
+    {
         $response = back();
         if ($approved || $forwarded) {
             $response->with('plan_status', "{$approved} approved · {$forwarded} forwarded.");

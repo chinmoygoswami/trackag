@@ -106,6 +106,17 @@ Route::middleware([TenantAuthenticate::class])->group(function () {
     Route::get('/admin/reports', [AdminReportController::class, 'index']);
     Route::get('/admin/unified-report', [AdminUnifiedReportController::class, 'index']);
 
+    // Mobile collection planning uses the same ownership, balances and approval rules as web.
+    Route::prefix('payment-collection-plans')->controller(\App\Http\Controllers\Api\PaymentCollectionPlanController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::get('/dashboard', 'dashboard');
+        Route::get('/drafts', 'drafts');
+        Route::post('/', 'store');
+        Route::post('/bulk-store', 'bulkStore');
+        Route::patch('/{plan}/review', 'review')->whereNumber('plan');
+        Route::post('/bulk-review', 'bulkReview');
+    });
+
     //party vist api
     Route::get('/get-party-visits', [PartyController::class, 'index']);
     Route::post('/party-visits-store', [PartyController::class, 'partyVisitsStore']);
