@@ -230,7 +230,7 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
     {
         if (! $this->draftStorageAvailable()) {
             throw new HttpResponseException(response()->json([
-                'message' => 'Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.',
+                'message' => 'Collection plan drafts are unavailable. Check server file-storage permissions.',
             ], 503));
         }
     }
@@ -245,7 +245,7 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
             $query->whereBetween('collection_month', [$from->toDateString(), $to->toDateString()]);
         }
 
-        return $query->get()->keyBy(fn ($draft) => $draft->customer_id.'/'.substr($draft->collection_month, 0, 7));
+        return $query->keyBy(fn ($draft) => $draft->customer_id.'/'.substr($draft->collection_month, 0, 7));
     }
 
     public function drafts(Request $request)
@@ -263,7 +263,9 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
         if (isset($filters['customer_id'])) {
             $query->where('customer_id', $filters['customer_id']);
         }
-        $drafts = $query->orderByDesc('collection_month')->orderBy('customer_id')->paginate(30);
+        $sorted = $query->sortBy([['collection_month', 'desc'], ['customer_id', 'asc']])->values();
+        $page = (int) ($filters['page'] ?? 1);
+        $drafts = new LengthAwarePaginator($sorted->forPage($page, 30), $sorted->count(), 30, $page);
 
         return response()->json(['message' => 'Collection plan drafts retrieved.', 'data' => [
             'items' => $drafts->getCollection()->map(fn ($draft) => $this->draftData($draft))->values(),

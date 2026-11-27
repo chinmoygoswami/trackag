@@ -4,9 +4,12 @@ namespace Tests\Unit;
 
 use App\Http\Controllers\Api\PaymentCollectionPlanController;
 use App\Models\User;
+use App\Services\PaymentCollectionDrafts;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\MySqlConnection;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
@@ -30,7 +33,7 @@ class PaymentCollectionPlanApiTest extends TestCase
 
     public static object $plan;
 
-    public static array $drafts;
+    private string $draftDirectory;
 
     protected function setUp(): void
     {
@@ -41,7 +44,8 @@ class PaymentCollectionPlanApiTest extends TestCase
         restore_exception_handler();
         CarbonImmutable::setTestNow('2026-11-27');
         self::$queries = [];
-        self::$drafts = [];
+        $this->draftDirectory = sys_get_temp_dir().'/collection-drafts-test-'.bin2hex(random_bytes(8));
+        $this->app->instance(PaymentCollectionDrafts::class, new PaymentCollectionDrafts($this->draftDirectory));
         self::$owned = self::$writable = true;
         self::$plan = (object) [
             'id' => 7, 'customer_id' => 42, 'collection_month' => '2026-12-01',
@@ -59,18 +63,11 @@ class PaymentCollectionPlanApiTest extends TestCase
             public function select($query, $bindings = [], $useReadPdo = true)
             {
                 PaymentCollectionPlanApiTest::$queries[] = [$query, $bindings];
-                if (str_contains($query, 'from `payment_collection_plan_drafts`')) {
-                    if (str_contains($query, 'count(*)')) {
-                        return [(object) ['aggregate' => count(PaymentCollectionPlanApiTest::$drafts)]];
-                    }
-
-                    return array_values(array_filter(PaymentCollectionPlanApiTest::$drafts, fn ($draft) => $draft->user_id === ($bindings[0] ?? null)));
-                }
                 if (str_contains($query, 'from `payment_collection_plans`')) {
                     return [clone PaymentCollectionPlanApiTest::$plan];
                 }
                 if (str_contains($query, 'from `customers`')) {
-                    return PaymentCollectionPlanApiTest::$owned && ($bindings[0] ?? null) !== 999 ? [(object) ['party_code' => 'P42', 'agro_name' => 'Party']] : [];
+                    return PaymentCollectionPlanApiTest::$owned && ($bindings[0] ?? null) !== 999 ? [(object) ['id' => 42, 'party_code' => 'P42', 'agro_name' => 'Party']] : [];
                 }
                 throw new \RuntimeException('Unexpected query: '.$query);
             }
@@ -78,23 +75,6 @@ class PaymentCollectionPlanApiTest extends TestCase
             public function affectingStatement($query, $bindings = [])
             {
                 PaymentCollectionPlanApiTest::$queries[] = [$query, $bindings];
-
-                if (str_starts_with($query, 'insert into `payment_collection_plan_drafts`')) {
-                    preg_match('/\(([^)]+)\)/', $query, $matches);
-                    $columns = array_map(fn ($column) => trim($column, ' `'), explode(',', $matches[1]));
-                    $record = array_combine($columns, array_slice($bindings, 0, count($columns)));
-                    $record['id'] = 99;
-                    $record['planned_amount'] = number_format((float) $record['planned_amount'], 2, '.', '');
-                    PaymentCollectionPlanApiTest::$drafts = [(object) $record];
-
-                    return 1;
-                }
-                if (str_starts_with($query, 'delete from `payment_collection_plan_drafts`')) {
-                    PaymentCollectionPlanApiTest::$drafts = array_filter(PaymentCollectionPlanApiTest::$drafts, fn ($draft) => ! ($draft->user_id == $bindings[0] && $draft->customer_id == $bindings[1]
-                            && $draft->collection_month === $bindings[2] && (float) $draft->planned_amount === (float) $bindings[3]));
-
-                    return 1;
-                }
 
                 return PaymentCollectionPlanApiTest::$writable ? 1 : 0;
             }
@@ -105,6 +85,7 @@ class PaymentCollectionPlanApiTest extends TestCase
 
     protected function tearDown(): void
     {
+        (new Filesystem)->deleteDirectory($this->draftDirectory);
         CarbonImmutable::setTestNow();
         DB::purge('mysql');
         HandleExceptions::forgetApp();
@@ -412,6 +393,14 @@ class PaymentCollectionPlanApiTest extends TestCase
         self::assertSame(404, $data['results'][1]['status']);
     }
 
+    private function savedDrafts(): array
+    {
+        $user = new User;
+        $user->forceFill(['id' => 10]);
+
+        return app(PaymentCollectionDrafts::class)->owned($user)->values()->all();
+    }
+
     private function draftController(): PaymentCollectionPlanController
     {
         return new class extends PaymentCollectionPlanController
@@ -447,14 +436,9 @@ class PaymentCollectionPlanApiTest extends TestCase
         self::assertSame('draft', $data['status']);
         self::assertSame('25000.00', $data['planned_amount']);
         $controller->store($this->draftRequest(['planned_amount' => '0']));
-        self::assertCount(1, self::$drafts);
-        self::assertSame('0.00', self::$drafts[0]->planned_amount);
-        foreach (self::$queries as [$sql, $bindings]) {
-            if (str_starts_with($sql, 'insert') || str_starts_with($sql, 'update')) {
-                self::assertStringContainsString('payment_collection_plan_drafts', $sql);
-                self::assertStringNotContainsString('outstanding_at_planning', $sql);
-            }
-        }
+        self::assertCount(1, $this->savedDrafts());
+        self::assertSame('0.00', $this->savedDrafts()[0]->planned_amount);
+        self::assertFalse(collect(self::$queries)->contains(fn ($q) => str_starts_with($q[0], 'insert') || str_starts_with($q[0], 'update')));
         self::assertSame('0.00', self::$plan->planned_amount);
     }
 
@@ -465,7 +449,7 @@ class PaymentCollectionPlanApiTest extends TestCase
         $result = $controller->store($this->draftRequest(['save_as' => 'final']))->getData(true);
         self::assertSame('pending', $result['data']['status']);
         self::assertSame('50000.00', $result['data']['outstanding_at_planning']);
-        self::assertSame([], self::$drafts);
+        self::assertSame([], $this->savedDrafts());
         self::assertTrue(collect(self::$queries)->contains(fn ($q) => str_starts_with($q[0], 'update `payment_collection_plans`')));
     }
 
@@ -474,8 +458,8 @@ class PaymentCollectionPlanApiTest extends TestCase
         $controller = $this->draftController();
         $controller->store($this->draftRequest(['planned_amount' => '26000.00']));
         $controller->store($this->draftRequest(['save_as' => 'final']));
-        self::assertCount(1, self::$drafts);
-        self::assertSame('26000.00', self::$drafts[0]->planned_amount);
+        self::assertCount(1, $this->savedDrafts());
+        self::assertSame('26000.00', $this->savedDrafts()[0]->planned_amount);
     }
 
     public function test_draft_list_enforces_user_and_current_party_ownership_scope(): void
@@ -486,10 +470,10 @@ class PaymentCollectionPlanApiTest extends TestCase
         $request->replace([]);
         $result = $controller->drafts($request)->getData(true)['data'];
         self::assertCount(1, $result['items']);
-        $queries = array_filter(self::$queries, fn ($q) => str_contains($q[0], 'count(*)'));
+        $queries = array_filter(self::$queries, fn ($q) => str_contains($q[0], 'from `customers`') && ! str_contains($q[0], 'for update'));
         $sql = array_values($queries)[0][0];
         self::assertStringContainsString('`user_id` = ?', $sql);
-        self::assertStringContainsString('select `id` from `customers`', $sql);
+        self::assertStringContainsString('`id` in (?)', $sql);
         self::assertStringContainsString('`is_active` = ?', $sql);
         $other = $this->draftRequest([], 20);
         $other->replace([]);
@@ -510,7 +494,7 @@ class PaymentCollectionPlanApiTest extends TestCase
                 self::assertNotEmpty($exception->errors());
             }
         }
-        self::assertSame([], self::$drafts);
+        self::assertSame([], $this->savedDrafts());
     }
 
     public function test_unowned_party_cannot_be_saved_as_draft(): void
@@ -520,7 +504,7 @@ class PaymentCollectionPlanApiTest extends TestCase
         try {
             $this->draftController()->store($this->draftRequest());
         } finally {
-            self::assertSame([], self::$drafts);
+            self::assertSame([], $this->savedDrafts());
         }
     }
 
@@ -533,7 +517,7 @@ class PaymentCollectionPlanApiTest extends TestCase
         try {
             $controller->store($this->draftRequest(['save_as' => 'final']));
         } finally {
-            self::assertCount(1, self::$drafts);
+            self::assertCount(1, $this->savedDrafts());
         }
     }
 
@@ -583,10 +567,28 @@ class PaymentCollectionPlanApiTest extends TestCase
         };
         try {
             $controller->store($this->draftRequest());
-            self::fail('Missing draft schema accepted.');
+            self::fail('Unavailable draft file storage accepted.');
         } catch (HttpResponseException $exception) {
             self::assertSame(503, $exception->getResponse()->getStatusCode());
         }
         self::assertSame([], self::$queries);
+    }
+
+    public function test_file_drafts_survive_service_restart_and_are_isolated_between_tenants(): void
+    {
+        $this->draftController()->store($this->draftRequest());
+        $user = new User;
+        $user->forceFill(['id' => 10]);
+        $restarted = new PaymentCollectionDrafts($this->draftDirectory);
+        self::assertSame('25000.00', $restarted->owned($user)->first()->planned_amount);
+        $otherTenant = new class($this->draftDirectory) extends PaymentCollectionDrafts
+        {
+            public function connection(): ConnectionInterface
+            {
+                return new MySqlConnection(null, 'other_company');
+            }
+        };
+        self::assertTrue($otherTenant->owned($user)->isEmpty());
+        self::assertCount(1, glob($this->draftDirectory.'/*.json'));
     }
 }

@@ -1,6 +1,6 @@
 # Payment Collection Planning APIs December 2026
 
-Mobile clients can read the payment collection report, submit a target against a party's outstanding balance, and review targets through the existing approval hierarchy. The endpoints share the web controller's queries, transaction, ownership checks, validation and approvals. Only response presentation differs. Final submission retains the existing tables, outstanding calculations and payment posting logic. Private drafts use a separate table and migration, described below.
+Mobile clients can read the payment collection report, submit a target against a party's outstanding balance, and review targets through the existing approval hierarchy. The endpoints share the web controller's queries, transaction, ownership checks, validation and approvals. Only response presentation differs. Final submission retains the existing tables, outstanding calculations and payment posting logic. Private drafts use server-side files, with no new database tables, columns or migrations.
 
 ## Authentication and endpoints
 
@@ -159,7 +159,20 @@ Monthly values are keyed by `YYYY-MM`, newest month first. `closing` is the late
 For `view=employee` or `view=state`, `groups` contains objects such as:
 
 ```json
-[{"name":"Employee One","count":1,"closing":50000,"monthly":{"2026-12":{"monthly_outstanding":50000,"planned":0,"actual":0}}}]
+[
+  {
+    "name": "Employee One",
+    "count": 1,
+    "closing": 50000,
+    "monthly": {
+      "2026-12": {
+        "monthly_outstanding": 50000,
+        "planned": 0,
+        "actual": 0
+      }
+    }
+  }
+]
 ```
 
 For `view=month`, use `totals.monthly`. `items` remains the paginated party details in all views. Review metadata is supplied only in `view=party`, consistent with the web report. `pending_approval_count` counts all reviewable targets, including those outside the selected range. Filter dropdowns use the visible scope before applying the requested filters.
@@ -167,7 +180,12 @@ For `view=month`, use `totals.monthly`. `items` remains the paginated party deta
 In a reviewer's party view, a reviewable monthly cell also includes:
 
 ```json
-{"id":7,"pending_amount":"25000.00","submission_version":"11111111-1111-4111-8111-111111111111","can_change_amount":true}
+{
+  "id": 7,
+  "pending_amount": "25000.00",
+  "submission_version": "11111111-1111-4111-8111-111111111111",
+  "can_change_amount": true
+}
 ```
 
 That object is the value of `monthly[month].review`. A review-only fallback row deliberately contains only `id`, `name`, `code`, `employee`, `state`, `closing: null`, `can_submit: false` and monthly values. Its `planned` and `actual` are null; only authorized review cells include monthly outstanding and review metadata.
@@ -179,7 +197,11 @@ POST /api/payment-collection-plans
 ```
 
 ```json
-{"customer_id":42,"collection_month":"2026-12","planned_amount":"25000.00"}
+{
+  "customer_id": 42,
+  "collection_month": "2026-12",
+  "planned_amount": "25000.00"
+}
 ```
 
 All three fields are required. Use the same POST to edit an unapproved, unforwarded target. Both create and edit return 200:
@@ -211,19 +233,38 @@ PATCH /api/payment-collection-plans/7/review
 ```
 
 ```json
-{"submission_version":"11111111-1111-4111-8111-111111111111","planned_amount":"25000.00","decision":"approve"}
+{
+  "submission_version": "11111111-1111-4111-8111-111111111111",
+  "planned_amount": "25000.00",
+  "decision": "approve"
+}
 ```
 
 All fields are required; `decision` accepts only `approve`. A future-month amount can be adjusted by the authorized reviewer. Final approval returns 200:
 
 ```json
-{"message":"Collection target approved.","data":{"status":"approved","next_reviewer":null}}
+{
+  "message": "Collection target approved.",
+  "data": {
+    "status": "approved",
+    "next_reviewer": null
+  }
+}
 ```
 
 If another manager must review, the 200 response is:
 
 ```json
-{"message":"Collection target forwarded to Manager Two for approval.","data":{"status":"forwarded","next_reviewer":{"id":30,"name":"Manager Two"}}}
+{
+  "message": "Collection target forwarded to Manager Two for approval.",
+  "data": {
+    "status": "forwarded",
+    "next_reviewer": {
+      "id": 30,
+      "name": "Manager Two"
+    }
+  }
+}
 ```
 
 Refresh the report after review. The next reviewer must fetch the new submission version.
@@ -235,13 +276,26 @@ POST /api/payment-collection-plans/bulk-review
 ```
 
 ```json
-{"plans":{"7":"11111111-1111-4111-8111-111111111111","8":"22222222-2222-4222-8222-222222222222"}}
+{
+  "plans": {
+    "7": "11111111-1111-4111-8111-111111111111",
+    "8": "22222222-2222-4222-8222-222222222222"
+  }
+}
 ```
 
 `plans` is an object mapping positive plan IDs to UUID versions, with 1–360 entries. Bulk review retains each submitted amount. Each entry is processed independently, matching web behavior. A partial result still returns 200; inspect counts and refresh stale targets:
 
 ```json
-{"message":"Collection target review completed.","data":{"approved":1,"forwarded":0,"skipped":1,"warning":"They are no longer awaiting your approval."}}
+{
+  "message": "Collection target review completed.",
+  "data": {
+    "approved": 1,
+    "forwarded": 0,
+    "skipped": 1,
+    "warning": "They are no longer awaiting your approval."
+  }
+}
 ```
 
 `warning` is null when none are skipped. If a validation failure caused a skip, it contains the first validation warning instead.
@@ -251,7 +305,14 @@ POST /api/payment-collection-plans/bulk-review
 Validation returns 422 with `message` and an `errors` object keyed by field. Example:
 
 ```json
-{"message":"Collection targets can only be added or edited for upcoming months.","errors":{"collection_month":["Collection targets can only be added or edited for upcoming months."]}}
+{
+  "message": "Collection targets can only be added or edited for upcoming months.",
+  "errors": {
+    "collection_month": [
+      "Collection targets can only be added or edited for upcoming months."
+    ]
+  }
+}
 ```
 
 Other workflow validation messages include:
@@ -530,7 +591,7 @@ Authentication and unavailable-schema errors use the same JSON responses documen
 | `final` | Run the existing target submission workflow; status becomes pending approval |
 | Omitted | Same as `final`, preserving existing mobile integrations |
 
-Drafts use the same party ownership, active-party, future-month, non-negative amount and approved/forwarded lock restrictions as planning. Draft save only writes `payment_collection_plan_drafts`; it does not create/update a submitted plan, snapshot outstanding, generate a submission version, change reviewers, or affect approved totals, actual collection, accuracy or pending approval counts. Reporting managers and other employees cannot read another user's drafts. Draft reads also require the party still to be active and owned by that user.
+Drafts use the same party ownership, active-party, future-month, non-negative amount and approved/forwarded lock restrictions as planning. Draft save only writes private server-side JSON files; it does not create/update a submitted plan, snapshot outstanding, generate a submission version, change reviewers, or affect approved totals, actual collection, accuracy or pending approval counts. Reporting managers and other employees cannot read another user's drafts. Draft reads also require the party still to be active and owned by that user.
 
 ### Save one draft
 
@@ -539,7 +600,12 @@ POST /api/payment-collection-plans
 ```
 
 ```json
-{"customer_id":42,"collection_month":"2026-12","planned_amount":"25000.00","save_as":"draft"}
+{
+  "customer_id": 42,
+  "collection_month": "2026-12",
+  "planned_amount": "25000.00",
+  "save_as": "draft"
+}
 ```
 
 200 response:
@@ -548,7 +614,7 @@ POST /api/payment-collection-plans
 {
   "message": "Collection plan saved as draft.",
   "data": {
-    "id": 99,
+    "id": "33333333-3333-4333-8333-333333333333",
     "customer_id": 42,
     "collection_month": "2026-12",
     "planned_amount": "25000.00",
@@ -558,7 +624,7 @@ POST /api/payment-collection-plans
 }
 ```
 
-Here `id` identifies a private draft, and `planned_amount` is the draft amount. Do not use this ID for approval endpoints. Saving again replaces the user's draft amount for that same customer/month; zero is a valid draft.
+Here `id` is a UUID identifying a private file-backed draft, and `planned_amount` is the draft amount. Do not use this ID for approval endpoints. Saving again replaces the user's draft amount for that same customer/month; zero is a valid draft.
 
 ### Retrieve my drafts
 
@@ -574,8 +640,22 @@ Optional filters: `collection_month` (`YYYY-MM`), `customer_id` (positive intege
 {
   "message": "Collection plan drafts retrieved.",
   "data": {
-    "items": [{"id":99,"customer_id":42,"collection_month":"2026-12","planned_amount":"25000.00","status":"draft","updated_at":"2026-11-28 09:00:00"}],
-    "pagination": {"current_page":1,"per_page":30,"total":1,"last_page":1}
+    "items": [
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "customer_id": 42,
+        "collection_month": "2026-12",
+        "planned_amount": "25000.00",
+        "status": "draft",
+        "updated_at": "2026-11-28 09:00:00"
+      }
+    ],
+    "pagination": {
+      "current_page": 1,
+      "per_page": 30,
+      "total": 1,
+      "last_page": 1
+    }
   }
 }
 ```
@@ -591,7 +671,12 @@ POST /api/payment-collection-plans
 ```
 
 ```json
-{"customer_id":42,"collection_month":"2026-12","planned_amount":"25000.00","save_as":"final"}
+{
+  "customer_id": 42,
+  "collection_month": "2026-12",
+  "planned_amount": "25000.00",
+  "save_as": "final"
+}
 ```
 
 200 response:
@@ -626,7 +711,11 @@ POST /api/payment-collection-plans/bulk-store
 {
   "save_as": "draft",
   "plans": [
-    {"customer_id":42,"collection_month":"2026-12","planned_amount":"25000.00"}
+    {
+      "customer_id": 42,
+      "collection_month": "2026-12",
+      "planned_amount": "25000.00"
+    }
   ]
 }
 ```
@@ -639,30 +728,40 @@ POST /api/payment-collection-plans/bulk-store
   "data": {
     "saved": 1,
     "failed": 0,
-    "results": [{
-      "index": 0,
-      "customer_id": 42,
-      "success": true,
-      "message": "Collection plan saved as draft.",
-      "data": {"id":99,"customer_id":42,"collection_month":"2026-12","planned_amount":"25000.00","status":"draft","updated_at":"2026-11-28 09:00:00"}
-    }]
+    "results": [
+      {
+        "index": 0,
+        "customer_id": 42,
+        "success": true,
+        "message": "Collection plan saved as draft.",
+        "data": {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "customer_id": 42,
+          "collection_month": "2026-12",
+          "planned_amount": "25000.00",
+          "status": "draft",
+          "updated_at": "2026-11-28 09:00:00"
+        }
+      }
+    ]
   }
 }
 ```
 
 For final save, change only `save_as` to `final`; each successful result uses the final-submission response above. Omission still means final save. The existing 1–360 row limit, distinct-customer requirement, pre-write format validation and independent per-row success/failure behavior remain in place. Inspect each result, refresh the dashboard, and retain failed form inputs.
 
-### Migration and availability
+### File storage and availability
 
-Deploy the new migration to each applicable database before enabling draft controls:
+Drafts are stored as private JSON files under `storage/app/private/payment-collection-drafts`. No new tables, columns or migrations are needed. Files are keyed by database connection, tenant database and user, use file locks with atomic replacement, and retain their values without cache expiration. Draft IDs are UUID strings, separate from numeric submitted-plan IDs.
 
-- Central/default migration: `database/migrations/2026_11_28_000001_create_payment_collection_plan_drafts_table.php`.
-- Tenant migration: `database/migrations/tenant/2026_11_28_000001_create_payment_collection_plan_drafts_table.php`.
+Keep this directory writable by the application and preserve it across deployments and server restarts. If the application runs on multiple servers, use a shared persistent volume with file locking so all instances see the same drafts. Include this directory in backups; deleting these files removes drafts. Final submissions continue to use the existing database tables and approvals.
 
-Use the application's normal central/tenant migration deployment process. Existing plan tables are unchanged. When draft storage is absent, normal report/final submission behavior remains available with empty draft fields; explicit draft saves and the draft-list endpoint return 503:
+If the directory cannot be created or written, explicit draft saves and draft listing return 503:
 
 ```json
-{"message":"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant."}
+{
+  "message": "Collection plan drafts are unavailable. Check server file-storage permissions."
+}
 ```
 
 Invalid `save_as` values return 422 validation errors keyed by `save_as`. Draft ownership failures return 404, and draft month/amount/approved/forwarded errors follow the existing planning validation rules. All requests use the same Bearer token, X-Company-Code and JSON headers documented above.

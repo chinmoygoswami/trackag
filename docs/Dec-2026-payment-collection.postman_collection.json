@@ -552,7 +552,7 @@
             }
           }
         },
-        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
       },
       "response": [
         {
@@ -587,7 +587,7 @@
                 }
               }
             },
-            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
           },
           "status": "OK",
           "code": 200,
@@ -597,10 +597,10 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"message\": \"Collection plan saved as draft.\",\n  \"data\": {\n    \"id\": 99,\n    \"customer_id\": 42,\n    \"collection_month\": \"2026-12\",\n    \"planned_amount\": \"25000.00\",\n    \"status\": \"draft\",\n    \"updated_at\": \"2026-11-28 09:00:00\"\n  }\n}"
+          "body": "{\n  \"message\": \"Collection plan saved as draft.\",\n  \"data\": {\n    \"id\": \"33333333-3333-4333-8333-333333333333\",\n    \"customer_id\": 42,\n    \"collection_month\": \"2026-12\",\n    \"planned_amount\": \"25000.00\",\n    \"status\": \"draft\",\n    \"updated_at\": \"2026-11-28 09:00:00\"\n  }\n}"
         },
         {
-          "name": "Draft migration required",
+          "name": "Draft file storage unavailable",
           "originalRequest": {
             "method": "POST",
             "header": [
@@ -631,7 +631,7 @@
                 }
               }
             },
-            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
           },
           "status": "Service Unavailable",
           "code": 503,
@@ -641,7 +641,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.\"\n}"
+          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Check server file-storage permissions.\"\n}"
         }
       ]
     },
@@ -677,7 +677,7 @@
             }
           }
         },
-        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+        "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
       },
       "response": [
         {
@@ -712,7 +712,7 @@
                 }
               }
             },
-            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
           },
           "status": "OK",
           "code": 200,
@@ -722,10 +722,10 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"message\": \"Collection plan submissions processed.\",\n  \"data\": {\n    \"saved\": 1,\n    \"failed\": 0,\n    \"results\": [\n      {\n        \"index\": 0,\n        \"customer_id\": 42,\n        \"success\": true,\n        \"message\": \"Collection plan saved as draft.\",\n        \"data\": {\n          \"id\": 99,\n          \"customer_id\": 42,\n          \"collection_month\": \"2026-12\",\n          \"planned_amount\": \"25000.00\",\n          \"status\": \"draft\",\n          \"updated_at\": \"2026-11-28 09:00:00\"\n        }\n      }\n    ]\n  }\n}"
+          "body": "{\n  \"message\": \"Collection plan submissions processed.\",\n  \"data\": {\n    \"saved\": 1,\n    \"failed\": 0,\n    \"results\": [\n      {\n        \"index\": 0,\n        \"customer_id\": 42,\n        \"success\": true,\n        \"message\": \"Collection plan saved as draft.\",\n        \"data\": {\n          \"id\": \"33333333-3333-4333-8333-333333333333\",\n          \"customer_id\": 42,\n          \"collection_month\": \"2026-12\",\n          \"planned_amount\": \"25000.00\",\n          \"status\": \"draft\",\n          \"updated_at\": \"2026-11-28 09:00:00\"\n        }\n      }\n    ]\n  }\n}"
         },
         {
-          "name": "Draft migration required",
+          "name": "Draft file storage unavailable",
           "originalRequest": {
             "method": "POST",
             "header": [
@@ -756,7 +756,7 @@
                 }
               }
             },
-            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Draft schema must be migrated. Use save_as=final on this endpoint to submit through the existing approval flow."
+            "description": "Save private working amounts only; no submitted-plan, snapshot, approval, actual-collection or report-total changes. Requires active owned parties, future months and editable targets. Drafts use private server files; no new tables or migrations are required. Use save_as=final on this endpoint to submit through the existing approval flow."
           },
           "status": "Service Unavailable",
           "code": 503,
@@ -766,7 +766,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.\"\n}"
+          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Check server file-storage permissions.\"\n}"
         }
       ]
     },
@@ -879,10 +879,10 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"message\": \"Collection plan drafts retrieved.\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 99,\n        \"customer_id\": 42,\n        \"collection_month\": \"2026-12\",\n        \"planned_amount\": \"25000.00\",\n        \"status\": \"draft\",\n        \"updated_at\": \"2026-11-28 09:00:00\"\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 30,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+          "body": "{\n  \"message\": \"Collection plan drafts retrieved.\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": \"33333333-3333-4333-8333-333333333333\",\n        \"customer_id\": 42,\n        \"collection_month\": \"2026-12\",\n        \"planned_amount\": \"25000.00\",\n        \"status\": \"draft\",\n        \"updated_at\": \"2026-11-28 09:00:00\"\n      }\n    ],\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 30,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
         },
         {
-          "name": "Draft migration required",
+          "name": "Draft file storage unavailable",
           "originalRequest": {
             "method": "GET",
             "header": [
@@ -939,7 +939,7 @@
               "value": "application/json"
             }
           ],
-          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Run the payment collection plan drafts migration for this tenant.\"\n}"
+          "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Check server file-storage permissions.\"\n}"
         }
       ]
     }
