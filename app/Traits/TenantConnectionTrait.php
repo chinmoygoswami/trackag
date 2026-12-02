@@ -19,11 +19,10 @@ trait TenantConnectionTrait
             
             if ($databaseName && $databaseName !== 'default_tenant_db') {
                 // Ensure the tenant database is set
-                Config::set("database.connections.tenant.database", $databaseName);
-                
-                // Purge and reconnect to ensure the new database is used
-                DB::purge('tenant');
-                DB::reconnect('tenant');
+                if (config('database.connections.tenant.database') !== $databaseName) {
+                    Config::set('database.connections.tenant.database', $databaseName);
+                    DB::purge('tenant');
+                }
                 
                 return 'tenant';
             }

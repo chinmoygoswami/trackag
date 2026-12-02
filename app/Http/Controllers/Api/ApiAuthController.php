@@ -124,7 +124,7 @@ class ApiAuthController extends BaseController
         ]);
 
         if ($validator->fails()) {
-            return $this->sendError('Validation errors', $validator->errors(), 200);
+            return $this->mobileLoginError('Validation errors', $validator->errors(), 200);
         }
 
         $companyCode = $request->company_code;
@@ -137,52 +137,47 @@ class ApiAuthController extends BaseController
             'fcm_token_length' => $request->filled('fcm_token') ? strlen($request->fcm_token) : 0,
         ]);
 
-        // 1️⃣ Find company in central DB
-        $company = Company::where('code', $companyCode)->first();
+        $authTenancy = app(\App\Services\MobileAuthTenancy::class);
+        // Always resolve the company from central, even on a tenant hostname.
+        $company = $authTenancy->company($companyCode);
         
         if (!$company) {
-            return $this->sendError('Invalid Company Code.', null, 200);
+            return $this->mobileLoginError('Invalid Company Code.', null, 200);
         }
 
         if (!$company->is_active) {
-            return $this->sendError('Your company account has been deactivated.', null, 200);
+            return $this->mobileLoginError('Your company account has been deactivated.', null, 200);
         }
 
         if ($company->validity_upto && now()->greaterThan($company->validity_upto)) {
-            return $this->sendError('Your company subscription has expired. Please contact administrator.', null, 200);
+            return $this->mobileLoginError('Your company subscription has expired. Please contact administrator.', null, 200);
         }
 
         // 2️⃣ Get tenant info
-        $tenant = Tenant::find($company->tenant_id);
+        $tenant = $authTenancy->tenant($company);
         
         if (!$tenant) {
-            return $this->sendError('Tenant not found for this company.', null, 200);
+            return $this->mobileLoginError('Tenant not found for this company.', null, 200);
         }
 
         // 3️⃣ Initialize tenant connection
-        tenancy()->initialize($tenant);
-
-        $tenantConnection = config('database.connections.tenant');
-        $tenantConnection['database'] = $tenant->tenancy_db_name;
-        config(['database.connections.tenant' => $tenantConnection]);
-        DB::purge('tenant');
-        DB::reconnect('tenant');
+        $authTenancy->initialize($tenant);
 
         // 4️⃣ Find user in tenant DB
         $user = DB::connection('tenant')->table('users')->where('mobile', $mobile)->first();
        
         if (!$user) {
-            return $this->sendError('Invalid Mobile or Password.', null, 200);
+            return $this->mobileLoginError('Invalid Mobile or Password.', null, 200);
         }
 
         // 5️⃣ Verify password
         if (!Hash::check($password, $user->password)) {
-            return $this->sendError('Invalid Mobile or Password.', null, 200);
+            return $this->mobileLoginError('Invalid Mobile or Password.', null, 200);
         }
 
         // 6️⃣ Check if user is active
         if (!$user->is_active) {
-            return $this->sendError('Account inactive. Contact support.', null, 200);
+            return $this->mobileLoginError('Account inactive. Contact support.', null, 200);
         }
 
         // 7️⃣ Revoke old tokens and create new one
@@ -211,6 +206,16 @@ class ApiAuthController extends BaseController
             'role' => $user->getRoleNames()->first(),
             'company' => $company
         ], 'User logged in successfully.');
+    }
+
+    private function mobileLoginError($message, $errors = null, $code = 200)
+    {
+        Log::warning('Mobile login rejected', [
+            'company_code' => request()->input('company_code'),
+            'reason' => $message,
+        ]);
+
+        return $this->sendError($message, $errors, $code);
     }
 
     public function logout(Request $request)
@@ -260,17 +265,12 @@ class ApiAuthController extends BaseController
             return null; // central user
         }
 
-        $company = \App\Models\Company::where('code', $companyCode)->firstOrFail();
-        $tenant = \App\Models\Tenant::findOrFail($company->tenant_id);
-
-        tenancy()->initialize($tenant);
-
-        $tenantConnection = config('database.connections.tenant');
-        $tenantConnection['database'] = $tenant->tenancy_db_name;
-        config(['database.connections.tenant' => $tenantConnection]);
-
-        DB::purge('tenant');
-        DB::reconnect('tenant');
+        $authTenancy = app(\App\Services\MobileAuthTenancy::class);
+        $company = $authTenancy->company($companyCode);
+        abort_unless($company, 404);
+        $tenant = $authTenancy->tenant($company);
+        abort_unless($tenant, 404);
+        $authTenancy->initialize($tenant);
 
         return $tenant;
     }

@@ -6,8 +6,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Company;
-use App\Models\Tenant;
 use App\Models\User;
 
 class TenantAuthenticate
@@ -21,7 +19,8 @@ class TenantAuthenticate
         }
 
         // 2️⃣ Get company
-        $company = Company::where('code', $companyCode)->first();
+        $authTenancy = app(\App\Services\MobileAuthTenancy::class);
+        $company = $authTenancy->company($companyCode);
         if (!$company) {
             return response()->json(['message'=>'Invalid company code'], 404);
         }
@@ -33,16 +32,13 @@ class TenantAuthenticate
         }
 
         // 3️⃣ Get tenant
-        $tenant = Tenant::find($company->tenant_id);
+        $tenant = $authTenancy->tenant($company);
         if (!$tenant) {
             return response()->json(['message'=>'Tenant not found'], 404);
         }
 
         // 4️⃣ Switch tenant DB
-        config(['database.connections.tenant.database' => $tenant->tenancy_db_name]);
-        DB::purge('tenant');
-        DB::reconnect('tenant');
-        tenancy()->initialize($tenant);
+        $authTenancy->initialize($tenant);
         $request->attributes->set('company', $company);
 
         // 5️⃣ Get Bearer token
