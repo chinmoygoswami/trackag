@@ -123,6 +123,8 @@ Route::prefix('admin')->group(function () {
         // Route::resource('tracking', TrackingController::class);
         Route::resource('expense', ExpenseController::class);
         
+        Route::get('party-followups', [\App\Http\Controllers\Api\PartyFollowupReportController::class, 'page'])->name('party-followups');
+
         // Reports
         Route::get('reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
         Route::get('unified-report', [\App\Http\Controllers\UnifiedReportController::class, 'index'])->name('reports.unified');

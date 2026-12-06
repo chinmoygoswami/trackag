@@ -66,6 +66,7 @@ Route::prefix('tally')->group(function () {
     });
 });
 Route::middleware([TenantAuthenticate::class])->group(function () {
+    Route::get('/admin/party-followups', [\App\Http\Controllers\Api\PartyFollowupReportController::class, 'index']);
     Route::post('/logout', [ApiAuthController::class, 'logout']);
     Route::post('/profile', [ApiAuthController::class, 'profile']);
     Route::post('/change-password', [ApiAuthController::class, 'changePassword']);

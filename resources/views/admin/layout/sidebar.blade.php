@@ -465,17 +465,26 @@
 
                 @php
                     $reportsActive = request()->is('admin/product-monthwise-report/*', 'admin/order-report*', 'admin/farmer-order-report*')
-                        || request()->routeIs('party.monthly.employee-report', 'party.monthly.state-report');
+                        || request()->routeIs('party.monthly.employee-report', 'party.monthly.state-report', 'party-followups');
                 @endphp
                 {{-- Reports --}}
 
-                @canany(array_merge(['view_order','create_order','edit_order','delete_order'],['view_budget_plan','create_budget_plan','edit_budget_plan','delete_budget_plan','view_monthly_plan','create_monthly_plan','edit_monthly_plan','delete_monthly_plan','view_plan_vs_achievement','create_plan_vs_achievement','edit_plan_vs_achievement','delete_plan_vs_achievement']))
+                @canany(array_merge(['view_party_visit','view_order','create_order','edit_order','delete_order'],['view_budget_plan','create_budget_plan','edit_budget_plan','delete_budget_plan','view_monthly_plan','create_monthly_plan','edit_monthly_plan','delete_monthly_plan','view_plan_vs_achievement','create_plan_vs_achievement','edit_plan_vs_achievement','delete_plan_vs_achievement']))
                 <li class="nav-item {{ $reportsActive ? 'menu-open' : '' }}">
                     <a href="#" class="nav-link {{ $reportsActive ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-bar-graph me-2"></i>
                         <p>Reports<i class="bi bi-chevron-right ms-auto"></i></p>
                     </a>
                     <ul class="nav nav-treeview" style="{{ $reportsActive ? 'display:block;' : '' }}">
+                        @can('view_party_visit')
+                        <li class="nav-item">
+                            <a href="{{ route('party-followups') }}"
+                               class="nav-link {{ request()->routeIs('party-followups') ? 'active' : '' }}">
+                                <i class="bi bi-calendar-check me-2"></i>
+                                <p>Party Follow-up Report</p>
+                            </a>
+                        </li>
+                        @endcan
                         @can('view_order')
                         @foreach(['party' => 'Party', 'employee' => 'Employee', 'state' => 'State'] as $dimension => $caption)
                         <li class="nav-item">
