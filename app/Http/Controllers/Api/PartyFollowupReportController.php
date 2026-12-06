@@ -66,6 +66,19 @@ class PartyFollowupReportController extends Controller
                 'status' => $date < $today->toDateString() ? 'overdue' : ($date === $today->toDateString() ? 'today' : ($date === $today->copy()->addDay()->toDateString() ? 'tomorrow' : 'upcoming')),
                 'visit_status' => isset($completed[$visit->customer_id.':'.$visit->user_id.':'.$date]) ? 'done' : 'pending'];
         })->when($filters['status'] ?? null, fn ($rows, $status) => $rows->where('status', $status))->when($filters['visit_status'] ?? null, fn ($rows, $status) => $rows->where('visit_status', $status))->values();
+        // Current/future dates first (nearest first), then past dates (recent first).
+        $items = $items->sort(function ($a, $b) use ($today) {
+            $cutoff = $today->toDateString();
+            $aPast = $a['followup_date'] < $cutoff;
+            $bPast = $b['followup_date'] < $cutoff;
+            if ($aPast !== $bPast) {
+                return $aPast ? 1 : -1;
+            }
+            $dateOrder = $aPast
+                ? strcmp($b['followup_date'], $a['followup_date'])
+                : strcmp($a['followup_date'], $b['followup_date']);
+            return $dateOrder ?: ($a['id'] <=> $b['id']);
+        })->values();
         $counts = $items->countBy('followup_date');
         return response()->json(['success' => true, 'data' => [
             'available' => true, 'missing_fields' => [],
