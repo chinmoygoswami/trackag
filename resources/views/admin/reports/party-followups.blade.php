@@ -21,6 +21,9 @@
 <main class="app-main party-followups">
 <div class="app-content-header"><div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2"><div><h4 class="mb-1">Party Follow-up Report</h4><p class="text-muted small mb-0">Date-wise and party-wise follow-ups</p></div><span class="text-muted small">Updated {{ \Carbon\Carbon::parse($data['generated_at'])->format('d M Y, h:i A') }}</span></div></div>
 <div class="app-content"><div class="container-fluid">
+@if(!($data['available'] ?? true))
+<div class="alert alert-warning" role="alert"><strong>Follow-up report unavailable: required data fields are missing.</strong><p class="mb-1">This database is not ready for this report. No records have been changed. The empty report below does not mean there are no follow-ups.</p><ul class="mb-0">@foreach($data['missing_fields'] as $field)<li>{{ $field }}</li>@endforeach</ul></div>
+@endif
 <form class="card card-body report-filters no-print mb-3" method="get" action="{{ route('party-followups') }}"><div class="row g-2">
 <div class="col-md-2"><label class="form-label">From date</label><input class="form-control" type="date" name="start_date" value="{{ $data['start_date'] }}" required></div>
 <div class="col-md-2"><label class="form-label">To date</label><input class="form-control" type="date" name="end_date" value="{{ $data['end_date'] }}" required></div>

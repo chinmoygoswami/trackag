@@ -26,6 +26,15 @@ class PartyFollowupReportController extends Controller
         $start = $filters['start_date'] ?? $today->copy()->startOfMonth()->toDateString();
         $end = $filters['end_date'] ?? $today->copy()->endOfMonth()->toDateString();
         abort_if($start > $end || Carbon::parse($start)->diffInDays(Carbon::parse($end)) > 366, 422, 'Choose a date range of at most 366 days.');
+        $missing = $this->missingReportColumns();
+        if ($missing) {
+            return response()->json(['success' => true, 'data' => [
+                'available' => false, 'missing_fields' => $missing,
+                'generated_at' => now()->toIso8601String(), 'start_date' => $start, 'end_date' => $end,
+                'summary' => array_fill_keys(['total', 'unique_parties', 'done', 'pending', 'overdue_pending', 'today', 'tomorrow', 'this_week', 'this_month'], 0),
+                'items' => [], 'groups' => [], 'dates' => [], 'states' => [], 'employees' => [],
+            ]]);
+        }
         $user = $request->user();
         $visible = $user->hasAnyRole(['master_admin', 'sub_admin']) ? null : User::query()
             ->where('reporting_to', $user->id)->pluck('id')->push($user->id)->unique()->all();
@@ -40,7 +49,7 @@ class PartyFollowupReportController extends Controller
             ->orderBy('followup_date')->orderBy('id')->get();
         // A follow-up is a dated commitment recorded on a visit. A completed visit
         // by that employee to that party on the due date marks it done.
-        $completed = PartyVisit::query()->whereBetween('visited_date', [$start, $end])
+        $completed = $visits->isEmpty() ? collect() : PartyVisit::query()->whereBetween('visited_date', [$start, $end])
             ->whereNotNull('check_out_time')
             ->whereIn('customer_id', $visits->pluck('customer_id')->unique())
             ->whereIn('user_id', $visits->pluck('user_id')->unique())
@@ -59,6 +68,7 @@ class PartyFollowupReportController extends Controller
         })->when($filters['status'] ?? null, fn ($rows, $status) => $rows->where('status', $status))->when($filters['visit_status'] ?? null, fn ($rows, $status) => $rows->where('visit_status', $status))->values();
         $counts = $items->countBy('followup_date');
         return response()->json(['success' => true, 'data' => [
+            'available' => true, 'missing_fields' => [],
             'generated_at' => now()->toIso8601String(), 'start_date' => $start, 'end_date' => $end,
             'summary' => ['total' => $items->count(),
                 'unique_parties' => $items->pluck('party_id')->unique()->count(),
@@ -78,10 +88,28 @@ class PartyFollowupReportController extends Controller
         ]]);
     }
 
+    protected function missingReportColumns(): array
+    {
+        $missing = [];
+        $models = [
+            [new PartyVisit, ['id', 'customer_id', 'user_id', 'followup_date', 'visited_date', 'check_out_time', 'remarks']],
+            [new \App\Models\Customer, ['id', 'state_id', 'agro_name', 'party_code', 'city', 'phone']],
+            [new User, ['id', 'name', 'reporting_to']],
+            [new State, ['id', 'name']],
+        ];
+        foreach ($models as [$model, $required]) {
+            $columns = $model->getConnection()->getSchemaBuilder()->getColumnListing($model->getTable());
+            foreach (array_diff($required, $columns) as $column) {
+                $missing[] = $model->getTable().'.'.$column;
+            }
+        }
+        return $missing;
+    }
+
     public function page(Request $request)
     {
         $data = $this->index($request)->getData(true)['data'];
-        if ($request->query('export') === 'csv') {
+        if ($request->query('export') === 'csv' && ($data['available'] ?? true)) {
             return response()->streamDownload(function () use ($data) {
                 $out = fopen('php://output', 'w');
                 fputcsv($out, ['Due date', 'Party', 'Code', 'City', 'State', 'Employee', 'Source visit', 'Follow-up status', 'Visit status', 'Remarks']);
