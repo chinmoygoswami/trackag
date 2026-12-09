@@ -8,7 +8,6 @@ use App\Models\TaDaTourSlab;
 use App\Models\TaDaVehicleSlab;
 use App\Models\TourType;
 use App\Models\TravelMode;
-use App\Models\VehicleType;
 use Illuminate\Http\Request;
 
 class TaDaSlabController extends Controller

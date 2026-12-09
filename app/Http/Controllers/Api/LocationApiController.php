@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Models\Country;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Tehsil;

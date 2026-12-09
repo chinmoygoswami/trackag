@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
 use App\Models\Trip;
 use App\Models\TripLog;
 use Illuminate\Http\Request;
@@ -12,11 +11,8 @@ use App\Models\Customer;
 use App\Models\Farmer;
 use App\Models\FarmVisit;
 use App\Models\PartyVisit;
-use App\Models\State;
 use App\Models\TourType;
 use App\Models\TravelMode;
-use App\Models\User;
-use App\Models\UserStateAccess;
 use App\Models\TaDaSlab;
 use Carbon\Carbon;
 

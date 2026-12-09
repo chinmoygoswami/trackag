@@ -2,14 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
-use App\Models\State;
-use App\Models\Trip;
 use App\Models\TripLog;
-use App\Models\User;
-use App\Models\UserStateAccess;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
 

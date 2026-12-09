@@ -6,7 +6,6 @@ use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
 use Stancl\Tenancy\Contracts\TenantWithDatabase;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
-use Illuminate\Support\Facades\DB;
 
 class Tenant extends BaseTenant implements TenantWithDatabase
 {

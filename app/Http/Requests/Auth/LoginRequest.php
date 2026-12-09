@@ -4,7 +4,6 @@ namespace App\Http\Requests\Auth;
 
 use App\Models\Company;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\DB;
 
 class LoginRequest extends FormRequest
 {

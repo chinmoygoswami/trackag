@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\BaseController;
 use App\Models\FailedJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Ramsey\Uuid\Uuid;
 
 class FailedJobController extends BaseController

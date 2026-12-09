@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCompanyRequest;
-use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Models\Designation;
 use App\Models\State;
@@ -14,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
-use Stancl\Tenancy\Exceptions\TenantCouldNotBeCreatedException;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 

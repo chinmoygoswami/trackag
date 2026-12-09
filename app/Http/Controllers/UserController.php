@@ -24,7 +24,6 @@ use App\Models\TaDaSlab;
 use App\Models\TaDaTourSlab;
 use App\Models\TaDaVehicleSlab;
 use App\Models\TourType;
-use App\Models\VehicleType;
 use Illuminate\Support\Facades\Hash;
 use Barryvdh\DomPDF\Facade\Pdf;
 

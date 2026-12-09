@@ -10,7 +10,6 @@ use App\Models\State;
 use App\Models\Trip;
 use Illuminate\Http\Request;
 use App\Models\User;
-use App\Models\UserSession;
 use App\Models\UserStateAccess;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;

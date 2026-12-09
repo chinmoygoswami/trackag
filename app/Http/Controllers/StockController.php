@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Stock;
-use App\Models\State;
-use App\Models\User;
 use App\Models\Customer;
 use App\Models\Product;
 use Carbon\Carbon;

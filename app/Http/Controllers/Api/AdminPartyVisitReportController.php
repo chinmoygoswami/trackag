@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\PartyVisit;
 use App\Models\State;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
