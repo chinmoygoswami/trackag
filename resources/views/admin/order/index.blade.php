@@ -3,25 +3,11 @@
 
 @push('styles')
 <style>
-    .order-table-container { max-width: 100%; overflow-x: auto; }
-    #order-table { width: 100%; min-width: 2265px; table-layout: fixed; }
-    #order-table th, #order-table td { padding: .75rem; vertical-align: middle; }
+    #order-table { width: 100% !important; }
+    #order-table th, #order-table td { vertical-align: middle; overflow-wrap: anywhere; }
     #order-table thead th { white-space: normal; }
-    #order-table td { overflow-wrap: anywhere; }
-    #order-table th:first-child, #order-table td:first-child,
-    #order-table th:nth-child(8), #order-table td:nth-child(8),
-    #order-table th:nth-child(9), #order-table td:nth-child(9),
-    #order-table th:nth-child(10), #order-table td:nth-child(10),
-    #order-table th:nth-child(12), #order-table td:nth-child(12),
-    #order-table th:nth-child(13), #order-table td:nth-child(13) { text-align: center; }
-    #order-table th:nth-child(11), #order-table td:nth-child(11) { text-align: right; }
-    #order-table td:nth-child(2), #order-table td:nth-child(4),
-    #order-table td:nth-child(8),
-    #order-table td:nth-child(9), #order-table td:nth-child(10),
-    #order-table td:nth-child(11), #order-table td:nth-child(13) { white-space: nowrap; }
-    #order-table .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-    #order-table .status-change { width: 100%; min-width: 164px; }
-    #order-table .order-transport, #order-table .order-remark-text { white-space: pre-wrap; }
+    #order-table .status-change { min-width: 0; }
+    #orderNotesModal .order-note-value { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
 @endpush
 
@@ -175,26 +161,10 @@
 
                     <div class="card-body">
 
-                        <div class="table-responsive order-table-container" role="region" aria-label="Order list" tabindex="0">
+                        <div class="table-responsive">
 
                             <table id="order-table" class="table table-bordered table-hover table-striped">
-                                <colgroup>
-                                    <col style="width: 60px;">
-                                    <col style="width: 120px;">
-                                    <col style="width: 128px;">
-                                    <col style="width: 92px;">
-                                    <col style="width: 150px;">
-                                    <col style="width: 210px;">
-                                    <col style="width: 170px;">
-                                    <col style="width: 85px;">
-                                    <col style="width: 95px;">
-                                    <col style="width: 85px;">
-                                    <col style="width: 140px;">
-                                    <col style="width: 190px;">
-                                    <col style="width: 110px;">
-                                    <col style="width: 210px;">
-                                    <col style="width: 320px;">
-                                </colgroup>
+
 
                                 <thead>
                                     <tr>
@@ -211,8 +181,7 @@
                                         <th>Amount</th>
                                         <th>Status</th>
                                         <th>Images</th>
-                                        <th>Preferred Transport</th>
-                                        <th>Remarks</th>
+                                        <th>Details</th>
                                         <!-- <th>Action</th> -->
                                     </tr>
                                 </thead>
@@ -322,23 +291,17 @@
                                                 <span class="text-muted">—</span>
                                             @endif
                                         </td>
-                                        <td class="order-transport">{{ filled($order->preferred_transport) ? $order->preferred_transport : '—' }}</td>
-                                        <td class="order-remarks">
-                                            @if(filled($order->remark))
-                                                <div class="mb-2">
-                                                    <strong>Order remark</strong>
-                                                    <div class="order-remark-text">{{ $order->remark }}</div>
-                                                </div>
-                                            @endif
-                                            @if(filled($order->remark2))
-                                                <div>
-                                                    <strong>Status remark</strong>
-                                                    <div class="order-remark-text">{{ $order->remark2 }}</div>
-                                                </div>
-                                            @endif
-                                            @if(blank($order->remark) && blank($order->remark2))
-                                                <span class="text-muted">—</span>
-                                            @endif
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="modal" data-bs-target="#orderNotesModal"
+                                                data-order-no="{{ $order->order_no }}"
+                                                data-transport="{{ $order->preferred_transport }}"
+                                                data-order-remark="{{ $order->remark }}"
+                                                data-status-remark="{{ $order->remark2 }}"
+                                                title="View preferred transport and remarks"
+                                                aria-label="View preferred transport and remarks for order {{ $order->order_no }}">
+                                                <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                            </button>
                                         </td>
 
                                     </tr>
@@ -358,6 +321,30 @@
 
     </main>
 
+
+    <div class="modal fade" id="orderNotesModal" tabindex="-1" aria-labelledby="orderNotesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="orderNotesModalLabel">Order Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="mb-0">
+                        <dt>Preferred Transport</dt>
+                        <dd id="order-note-transport" class="order-note-value mb-3"></dd>
+                        <dt>Order Remark</dt>
+                        <dd id="order-note-remark" class="order-note-value mb-3"></dd>
+                        <dt>Status Remark</dt>
+                        <dd id="order-note-status-remark" class="order-note-value mb-0"></dd>
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- ORDER SUMMARY MODAL (Read Only) -->
     @include('admin.order.partials.images')
@@ -634,6 +621,18 @@
     <script>
 
         $(function () {
+
+            $('#orderNotesModal').on('show.bs.modal', function (event) {
+                const button = $(event.relatedTarget);
+                const value = name => {
+                    const text = button.attr(name);
+                    return text && text.trim() !== '' ? text : '—';
+                };
+                $('#orderNotesModalLabel').text('Order Details — ' + value('data-order-no'));
+                $('#order-note-transport').text(value('data-transport'));
+                $('#order-note-remark').text(value('data-order-remark'));
+                $('#order-note-status-remark').text(value('data-status-remark'));
+            });
 
             $('#order-table').DataTable({
                 responsive: false,
