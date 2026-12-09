@@ -39,7 +39,7 @@
                 @endif
 
                 {{-- Form --}}
-                <form method="POST"
+                <form id="brochure-upload-form" method="POST"
                       action="{{ route('brochure.store') }}"
                       enctype="multipart/form-data">
                     @csrf
@@ -75,6 +75,7 @@
                                    class="form-control"
                                    accept="application/pdf"
                                    required>
+                            <div class="form-text">PDF files up to 2 GB.</div>
                             @error('pdf')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror
@@ -82,9 +83,19 @@
 
                     </div>
 
+                    <div id="brochure-upload-error" class="alert alert-danger mt-3" role="alert" hidden></div>
+                    <div id="brochure-upload-progress" class="mt-3" hidden>
+                        <div id="brochure-upload-status" class="mb-2" role="status" aria-live="polite">Uploading: 0%</div>
+                        <div class="progress" style="height: 24px;">
+                            <div id="brochure-upload-bar" class="progress-bar progress-bar-striped progress-bar-animated"
+                                 role="progressbar" aria-label="PDF upload progress" aria-valuemin="0" aria-valuemax="100"
+                                 aria-valuenow="0" style="width: 0%;">0%</div>
+                        </div>
+                    </div>
+
                     {{-- Buttons --}}
                     <div class="mt-4">
-                        <button type="submit" class="btn btn-primary">
+                        <button id="brochure-save-button" type="submit" class="btn btn-primary">
                             Save
                         </button>
                         <a href="{{ route('brochure.index') }}"
@@ -98,3 +109,93 @@
     </div>
 </main>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const form = document.getElementById('brochure-upload-form');
+    if (!window.XMLHttpRequest || !window.FormData) return;
+    const saveButton = document.getElementById('brochure-save-button');
+    const progress = document.getElementById('brochure-upload-progress');
+    const bar = document.getElementById('brochure-upload-bar');
+    const status = document.getElementById('brochure-upload-status');
+    const errorBox = document.getElementById('brochure-upload-error');
+    let uploading = false;
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        if (uploading || !form.reportValidity()) return;
+        const body = new FormData(form);
+        const controls = [...form.querySelectorAll('select, input[type="file"]')];
+        const originalStates = controls.map(control => control.disabled);
+        const xhr = new XMLHttpRequest();
+        uploading = true;
+        saveButton.disabled = true;
+        saveButton.textContent = 'Uploading…';
+        controls.forEach(control => { control.disabled = true; });
+        errorBox.hidden = true;
+        errorBox.textContent = '';
+        progress.hidden = false;
+        bar.classList.remove('bg-danger');
+        bar.classList.add('progress-bar-animated');
+        updateProgress(0);
+
+        function updateProgress(percent) {
+            bar.style.width = percent + '%';
+            bar.textContent = percent + '%';
+            bar.setAttribute('aria-valuenow', String(percent));
+            status.textContent = 'Uploading: ' + percent + '%';
+        }
+        function fail(message) {
+            uploading = false;
+            saveButton.disabled = false;
+            saveButton.textContent = 'Save';
+            controls.forEach((control, index) => { control.disabled = originalStates[index]; });
+            bar.classList.remove('progress-bar-animated');
+            bar.classList.add('bg-danger');
+            status.textContent = 'Upload could not be completed.';
+            errorBox.textContent = message;
+            errorBox.hidden = false;
+        }
+        xhr.upload.addEventListener('progress', event => {
+            if (event.lengthComputable) updateProgress(Math.min(100, Math.floor(event.loaded / event.total * 100)));
+        });
+        xhr.upload.addEventListener('load', () => {
+            updateProgress(100);
+            status.textContent = 'Upload complete (100%). Processing…';
+            saveButton.textContent = 'Processing…';
+        });
+        xhr.addEventListener('load', () => {
+            let result;
+            try { result = JSON.parse(xhr.responseText); } catch (_) { result = null; }
+            if (xhr.status >= 200 && xhr.status < 300 && result && result.redirect_url) {
+                bar.classList.remove('progress-bar-animated');
+                status.textContent = 'Brochure saved successfully. Redirecting…';
+                saveButton.textContent = 'Saved';
+                window.location.assign(result.redirect_url);
+                return;
+            }
+            if (xhr.status === 422 && result) {
+                const messages = Object.values(result.errors || {}).flat();
+                fail(messages.join(' ') || result.message || 'Please check the selected state and PDF file.');
+            } else if (xhr.status === 413) {
+                fail('The server rejected the file because it is too large. Please choose a smaller PDF.');
+            } else if (xhr.status === 419 || xhr.status === 401) {
+                fail('Your session has expired. Refresh the page and sign in again before uploading.');
+            } else {
+                fail('Could not confirm whether the brochure was saved. Check the Brochure list before trying again.');
+            }
+        });
+        xhr.addEventListener('error', () => fail('Connection interrupted. Check the Brochure list before trying again.'));
+        xhr.addEventListener('abort', () => fail('Upload interrupted. Check the Brochure list before trying again.'));
+        try {
+            xhr.open(form.method, form.action);
+            xhr.setRequestHeader('Accept', 'application/json');
+            xhr.send(body);
+        } catch (_) {
+            fail('Could not send the upload. Check your connection and try again.');
+        }
+    });
+})();
+</script>
+@endpush

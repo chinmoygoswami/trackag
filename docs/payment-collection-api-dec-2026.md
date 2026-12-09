@@ -771,3 +771,67 @@ Invalid `save_as` values return 422 validation errors keyed by `save_as`. Draft 
 Users with role `sub_admin` can view every active `type=web` party within the current tenant on the web payment collection page and the shared mobile report/dashboard APIs. Party lists, employee/state filter options, summaries, group totals and pagination use that expanded read scope. The employee option `0` filters unassigned parties. Other users retain their existing own/direct-report and authorized-review scope.
 
 Submission and draft saves remain restricted to parties owned by the logged-in user. Approval routing and reviewer authorization remain unchanged; drafts stay private to their owner. No new tables or migrations are introduced by this visibility change.
+
+## Mobile date filter presets
+
+Both GET `/api/payment-collection-plans` and GET `/api/payment-collection-plans/dashboard` accept optional `date_filter`. This adds filtering only; no tables, migrations, approval, submission, ownership, draft storage or editing-window rules change. Existing requests without the new parameters retain their prior defaults and selected-month figures.
+
+| Mobile choice | Query | Effective range with anchor month December 2026 |
+| --- | --- | --- |
+| Last 3 Months | `date_filter=last_3_months&month=2026-12` | October–December 2026 |
+| Last 6 Months | `date_filter=last_6_months&month=2026-12` | July–December 2026 |
+| Last 12 Months | `date_filter=last_12_months&month=2026-12` | January–December 2026 |
+| This Year | `date_filter=this_year` | January–December of the server's current calendar year |
+| Custom Date Range | `date_filter=custom&start_date=2026-07-15&end_date=2026-11-20` | July–November 2026, including those full calendar months |
+| Custom Month Range | `date_filter=custom&from_month=2026-07&to_month=2026-11` | July–November 2026 |
+
+Last-N presets include the anchor month plus the preceding N−1 months. `month` is optional and defaults to the server's current month. This Year uses the current calendar year, not a financial year or the year of a historical month selection.
+
+### Requests
+
+```http
+GET /api/payment-collection-plans/dashboard?month=2026-12&date_filter=last_3_months
+GET /api/payment-collection-plans/dashboard?month=2026-12&date_filter=last_6_months
+GET /api/payment-collection-plans/dashboard?month=2026-12&date_filter=last_12_months
+GET /api/payment-collection-plans/dashboard?date_filter=this_year
+GET /api/payment-collection-plans/dashboard?date_filter=custom&start_date=2026-07-15&end_date=2026-11-20
+GET /api/payment-collection-plans?date_filter=custom&from_month=2026-07&to_month=2026-11&view=party
+```
+
+Use the existing Authorization, X-Company-Code and Accept headers. Dashboard search, employee, state, party and page parameters still work together with date filters. The detailed report retains its existing view/grouping options. The existing web page's from/to month inputs remain unchanged.
+
+For Reset, remove `date_filter`, `start_date`, `end_date`, `from_month` and `to_month`. Keeping `month` retains the dashboard's selected month and restores its three-month trend. The unfiltered report still defaults to previous/current/next month. Explicit report `from_month`/`to_month` filters continue to work without `date_filter`; the dashboard also accepts a complete explicit month pair.
+
+### Response additions
+
+The response adds `data.date_range` with the resolved range. Example for Last 6 Months with December 2026 selected:
+
+```json
+{
+  "filter": "last_6_months",
+  "from_month": "2026-07",
+  "to_month": "2026-12",
+  "start_date": "2026-07-01",
+  "end_date": "2026-12-31",
+  "granularity": "month",
+  "selected_month": "2026-12"
+}
+```
+
+Both APIs add `data.range_summary` containing `collection_target`, `collected_amount`, `pending_collection` and `achievement_percent` for the full resolved range. These use approved planned amounts and existing actual collection values; private drafts remain excluded. Pending is `max(sum(planned) - sum(actual), 0)`; achievement is `sum(actual) / sum(planned) * 100`, or null when no positive target exists.
+
+On the dashboard:
+
+- `monthly_trend` includes every month in the range, oldest first, rather than always three months.
+- `parties[].range_totals` provides the same four aggregate fields for that party across the range. Review-only rows retain unknown/null totals.
+- Existing `summary`, `footer_totals` and the party's `collection_plan`, `input_amount`, status and draft controls continue to describe `selected_month`. To show filtered-period cards and party achievements, bind those display elements to `range_summary` and `parties[].range_totals` while a period filter is active. The input remains a single-month target.
+- If `month` lies inside the resolved range it stays selected. If it lies outside a custom/This Year range, selection is clamped to the nearest boundary month. The response's `selected_month` and `month_label` identify the actual selected month.
+- Latest outstanding is a balance, not a flow: it retains its existing latest-balance meaning and is not summed repeatedly across months. Monthly snapshots retain their existing calculation.
+
+### Validation and monthly granularity
+
+Custom dates are normalized to full calendar months because the underlying targets and reports are monthly. For example, July 15–November 20 reads July 1–November 30; it does not prorate targets or cut payments at partial-month dates. The effective dates are explicit in `date_range`.
+
+The existing maximum is 12 inclusive months. Invalid dates, reversed ranges, incomplete custom pairs, conflicting custom date/month pairs, unsupported presets and ranges exceeding 12 months return JSON 422 validation errors. With `start_date`/`end_date`, explicitly send `date_filter=custom`. Do not combine a Last-N/This Year preset with explicit `from_month`/`to_month` values. Do not send both date and month pairs for Custom.
+
+These filters do not change editing permissions. The screen's editing-window message remains an independent feature; no new 15th–25th restriction is introduced by the filter API.

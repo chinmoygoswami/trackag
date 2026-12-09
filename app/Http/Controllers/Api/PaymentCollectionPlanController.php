@@ -6,6 +6,7 @@ use App\Http\Controllers\PaymentCollectionPlanController as WebPaymentCollection
 use App\Models\Customer;
 use App\Models\PaymentCollectionPlan;
 use App\Models\User;
+use App\Services\PaymentCollectionDateRange;
 use App\Services\PaymentCollectionDrafts;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -26,6 +27,17 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
         request()->headers->set('Accept', 'application/json');
 
         return parent::callAction($method, $parameters);
+    }
+
+    public function index(Request $request)
+    {
+        $range = app(PaymentCollectionDateRange::class)->resolve($request);
+        $query = $request->duplicate([...$request->query(),
+            'from_month' => $range['from_month'], 'to_month' => $range['to_month'],
+        ]);
+        $query->attributes->set('collection_date_range', $range);
+
+        return parent::index($query);
     }
 
     protected function planStorageAvailable(): bool
@@ -72,6 +84,8 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
         $options = fn ($values) => $values->map(fn ($name, $id) => ['id' => (int) $id, 'name' => $name])->values();
 
         return response()->json(['message' => 'Payment collection plans retrieved.', 'data' => [
+            'date_range' => $request->attributes->get('collection_date_range'),
+            'range_summary' => $this->rangeTotals(collect($data['totals']['monthly'] ?? [])),
             'current_month' => $data['current']->format('Y-m'),
             'filters' => $data['filters'],
             'view' => $data['view'],
@@ -107,13 +121,16 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
             'party' => 'nullable|integer|min:1',
             'page' => 'nullable|integer|min:1',
         ]);
-        $month = CarbonImmutable::parse(($filters['month'] ?? CarbonImmutable::now()->format('Y-m')).'-01');
+        $range = app(PaymentCollectionDateRange::class)->resolve($request, true);
         $query = $request->duplicate([
+            ...$request->only(['date_filter', 'start_date', 'end_date']),
             ...$filters,
-            'from_month' => $month->subMonths(2)->format('Y-m'),
-            'to_month' => $month->format('Y-m'),
+            'from_month' => $range['from_month'],
+            'to_month' => $range['to_month'],
             'view' => 'party',
         ]);
+        $query->attributes->set('collection_date_range', $range);
+        $query->attributes->set('collection_selected_month', $range['selected_month']);
         $query->attributes->set('collection_dashboard', true);
 
         return parent::index($query);
@@ -121,7 +138,7 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
 
     protected function dashboardResponse(Request $request, array $data)
     {
-        $selectedMonth = $data['to']->format('Y-m');
+        $selectedMonth = $request->attributes->get('collection_selected_month', $data['to']->format('Y-m'));
         $search = Str::lower(trim((string) $request->input('search', '')));
         $matches = fn (array $row) => $search === ''
             || Str::contains(Str::lower($row['name']), $search)
@@ -150,6 +167,7 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
                 'monthly_outstanding' => $month['monthly_outstanding'],
                 'outstanding_at_planning' => $month['outstanding'] ?? null,
                 'collection_plan' => $planned,
+                'range_totals' => $this->rangeTotals(collect($row['monthly'])),
                 'input_amount' => $month['can_edit'] && $month['draft_amount'] !== null ? $month['draft_amount'] : ($month['forwarded_amount'] ?? $month['own_pending_amount'] ?? $planned),
                 'draft_amount' => $month['draft_amount'],
                 'draft_updated_at' => $month['draft_updated_at'],
@@ -191,10 +209,12 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
 
         return response()->json(['message' => 'Payment collection dashboard retrieved.', 'data' => [
             'selected_month' => $selectedMonth,
-            'month_label' => $data['to']->format('F Y'),
+            'month_label' => CarbonImmutable::parse($selectedMonth.'-01')->format('F Y'),
+            'date_range' => $request->attributes->get('collection_date_range'),
+            'range_summary' => $this->rangeTotals($trend->map(fn ($entry) => ['planned' => $entry['planned_amount'], 'actual' => $entry['collected_amount']])),
             'current_month' => $report['current_month'],
             'can_plan_selected_month' => $selectedMonth > $report['current_month'],
-            'filters' => $request->only(['month', 'search', 'employee', 'state', 'party', 'page']),
+            'filters' => $request->only(['month', 'search', 'employee', 'state', 'party', 'page', 'date_filter', 'start_date', 'end_date', 'from_month', 'to_month']),
             'summary' => $summary,
             'monthly_trend' => $trend,
             'parties' => $items,
@@ -209,6 +229,20 @@ class PaymentCollectionPlanController extends WebPaymentCollectionPlanController
             'pagination' => $report['pagination'],
             'pending_approval_count' => $report['pending_approval_count'],
         ]]);
+    }
+
+    private function rangeTotals(Collection $months): array
+    {
+        $unknown = $months->isNotEmpty() && $months->every(fn ($month) => ($month['planned'] ?? null) === null);
+        $planned = $months->sum('planned');
+        $actual = $months->sum('actual');
+
+        return [
+            'collection_target' => $unknown ? null : $planned,
+            'collected_amount' => $unknown ? null : $actual,
+            'pending_collection' => $unknown ? null : max(0, $planned - $actual),
+            'achievement_percent' => $unknown ? null : $this->achievement($planned, $actual),
+        ];
     }
 
     protected function partyCities(Collection $ids): Collection

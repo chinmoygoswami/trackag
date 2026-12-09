@@ -170,6 +170,8 @@
                                         <th>Amount</th>
                                         <th width="160">Status</th>
                                         <th>Images</th>
+                                        <th>Preferred Transport</th>
+                                        <th>Remarks</th>
                                         <!-- <th>Action</th> -->
                                     </tr>
                                 </thead>
@@ -276,6 +278,24 @@
                                                 <i class="fas fa-images me-1"></i>View (<span class="order-images-count">{{ $order->images_count }}</span>)
                                             </button>
                                             @else
+                                                <span class="text-muted">—</span>
+                                            @endif
+                                        </td>
+                                        <td style="min-width: 180px; max-width: 280px; white-space: pre-wrap; overflow-wrap: anywhere;">{{ filled($order->preferred_transport) ? $order->preferred_transport : '—' }}</td>
+                                        <td style="min-width: 220px; max-width: 360px; overflow-wrap: anywhere;">
+                                            @if(filled($order->remark))
+                                                <div class="mb-2">
+                                                    <strong>Order remark</strong>
+                                                    <div style="white-space: pre-wrap;">{{ $order->remark }}</div>
+                                                </div>
+                                            @endif
+                                            @if(filled($order->remark2))
+                                                <div>
+                                                    <strong>Status remark</strong>
+                                                    <div style="white-space: pre-wrap;">{{ $order->remark2 }}</div>
+                                                </div>
+                                            @endif
+                                            @if(blank($order->remark) && blank($order->remark2))
                                                 <span class="text-muted">—</span>
                                             @endif
                                         </td>

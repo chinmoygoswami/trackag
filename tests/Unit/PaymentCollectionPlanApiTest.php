@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Http\Controllers\Api\PaymentCollectionPlanController;
 use App\Models\User;
+use App\Services\PaymentCollectionDateRange;
 use App\Services\PaymentCollectionDrafts;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
@@ -284,9 +285,9 @@ class PaymentCollectionPlanApiTest extends TestCase
         self::assertSame(10, $result['employees'][0]['id']);
     }
 
-    private function dashboardData(string $search = '', int $page = 1, bool $withDraft = false): array
+    private function dashboardData(string $search = '', int $page = 1, bool $withDraft = false, array $dateFilters = []): array
     {
-        $request = Request::create('/api/payment-collection-plans/dashboard', 'GET', ['month' => '2026-12', 'search' => $search, 'page' => $page]);
+        $request = Request::create('/api/payment-collection-plans/dashboard', 'GET', array_replace(['month' => '2026-12', 'search' => $search, 'page' => $page], $dateFilters));
         $request->attributes->set('collection_dashboard', true);
         $controller = new class extends PaymentCollectionPlanController
         {
@@ -314,6 +315,15 @@ class PaymentCollectionPlanApiTest extends TestCase
         };
         $controller->withDraft = $withDraft;
         $months = collect(['2026-12', '2026-11', '2026-10'])->mapWithKeys(fn ($key) => [$key => CarbonImmutable::parse($key.'-01')]);
+        if ($dateFilters) {
+            $range = app(PaymentCollectionDateRange::class)->resolve($request, true);
+            $request->attributes->set('collection_date_range', $range);
+            $request->attributes->set('collection_selected_month', $range['selected_month']);
+            $months = collect();
+            for ($month = CarbonImmutable::parse($range['to_month'].'-01'); $month->format('Y-m') >= $range['from_month']; $month = $month->subMonth()) {
+                $months->put($month->format('Y-m'), $month);
+            }
+        }
         $rows = collect(range(1, 32))->map(fn ($id) => [
             'id' => $id, 'name' => $id === 32 ? 'Unique Agro' : 'Party '.$id, 'code' => 'P'.$id,
             'can_submit' => true, 'employee' => 'Employee', 'state' => 'State', 'closing' => '200.00',
@@ -590,5 +600,30 @@ class PaymentCollectionPlanApiTest extends TestCase
         };
         self::assertTrue($otherTenant->owned($user)->isEmpty());
         self::assertCount(1, glob($this->draftDirectory.'/*.json'));
+    }
+
+    public function test_dashboard_range_totals_are_additive_and_preserve_monthly_cards(): void
+    {
+        $data = $this->dashboardData('', 1, false, ['date_filter' => 'last_6_months']);
+        self::assertCount(6, $data['monthly_trend']);
+        self::assertSame('2026-07', $data['date_range']['from_month']);
+        self::assertSame('last_6_months', $data['filters']['date_filter']);
+        self::assertSame(19200, $data['range_summary']['collection_target']);
+        self::assertSame(3200, $data['summary']['collection_target']);
+        self::assertSame(600, $data['parties'][0]['range_totals']['collection_target']);
+        self::assertSame('2026-12', $data['selected_month']);
+    }
+
+    public function test_custom_dashboard_range_keeps_selected_month_inside_range(): void
+    {
+        $data = $this->dashboardData('', 1, false, [
+            'date_filter' => 'custom', 'start_date' => '2026-10-15', 'end_date' => '2026-11-10',
+        ]);
+        self::assertCount(2, $data['monthly_trend']);
+        self::assertSame('2026-10-01', $data['date_range']['start_date']);
+        self::assertSame('2026-11-30', $data['date_range']['end_date']);
+        self::assertSame('2026-11', $data['selected_month']);
+        self::assertSame('November 2026', $data['month_label']);
+        self::assertSame(6400, $data['range_summary']['collection_target']);
     }
 }

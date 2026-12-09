@@ -58,7 +58,7 @@
           }
         ],
         "url": "{{base_url}}/api/payment-collection-plans?from_month={{collection_month}}&to_month={{collection_month}}&view=party&page=1",
-        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
+        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights. Optional date_filter supports last_3_months, last_6_months, last_12_months, this_year and custom. See the Date Filters subfolder. Period totals are additive in range_summary; dashboard monthly cards/inputs retain selected-month values."
       },
       "response": [
         {
@@ -402,7 +402,7 @@
           }
         ],
         "url": "{{base_url}}/api/payment-collection-plans/dashboard?month={{collection_month}}&page=1",
-        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights."
+        "description": " Private draft_amount/draft_updated_at fields are additive. On editable dashboard rows, draft values prefill input_amount and status=draft; summaries still use approved plans. Sub-admins can read all active web parties in the current tenant, including unassigned parties (employee=0). Other users retain own/direct-report and authorized-review scope. Expanded visibility does not grant submission, draft or approval rights. Optional date_filter supports last_3_months, last_6_months, last_12_months, this_year and custom. See the Date Filters subfolder. Period totals are additive in range_summary; dashboard monthly cards/inputs retain selected-month values."
       },
       "response": [
         {
@@ -942,6 +942,337 @@
             }
           ],
           "body": "{\n  \"message\": \"Collection plan drafts are unavailable. Check server file-storage permissions.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Date Filters",
+      "description": "3/6/12 months, This Year and custom date/month ranges for the existing report and dashboard endpoints. No new tables or migrations. Complete response-field mapping is in docs/payment-collection-api-dec-2026.md.",
+      "item": [
+        {
+          "name": "Last 3 Months",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/dashboard?date_filter=last_3_months&month={{collection_month}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "last_3_months"
+                },
+                {
+                  "key": "month",
+                  "value": "{{collection_month}}"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
+        },
+        {
+          "name": "Last 6 Months",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/dashboard?date_filter=last_6_months&month={{collection_month}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "last_6_months"
+                },
+                {
+                  "key": "month",
+                  "value": "{{collection_month}}"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
+        },
+        {
+          "name": "Last 12 Months",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/dashboard?date_filter=last_12_months&month={{collection_month}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "last_12_months"
+                },
+                {
+                  "key": "month",
+                  "value": "{{collection_month}}"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
+        },
+        {
+          "name": "This Year",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/dashboard?date_filter=this_year",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "this_year"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
+        },
+        {
+          "name": "Custom Dates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/dashboard?date_filter=custom&start_date=2026-07-15&end_date=2026-11-20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "custom"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-07-15"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-11-20"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
+        },
+        {
+          "name": "Custom Months",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans/dashboard?date_filter=custom&from_month=2026-07&to_month=2026-11",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "custom"
+                },
+                {
+                  "key": "from_month",
+                  "value": "2026-07"
+                },
+                {
+                  "key": "to_month",
+                  "value": "2026-11"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
+        },
+        {
+          "name": "Detailed Report - Last 6 Months",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mobile_token}}"
+              },
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment-collection-plans?date_filter=last_6_months&month={{collection_month}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment-collection-plans"
+              ],
+              "query": [
+                {
+                  "key": "date_filter",
+                  "value": "last_6_months"
+                },
+                {
+                  "key": "month",
+                  "value": "{{collection_month}}"
+                }
+              ]
+            },
+            "description": "Optional date presets for the mobile screen. Last N Months includes collection_month and N-1 preceding months. This Year is the server calendar year. Custom dates cover complete calendar months, limited to 12 inclusive months. Read date_range for effective boundaries. Use range_summary and parties[].range_totals for period figures; existing summary, footer and input_amount retain selected-month meanings. Reset by removing date/range parameters. Ownership, approvals, private drafts and save rules are unchanged."
+          }
         }
       ]
     }

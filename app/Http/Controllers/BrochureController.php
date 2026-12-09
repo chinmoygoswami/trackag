@@ -43,7 +43,9 @@ class BrochureController extends Controller
     {
         $request->validate([
             'state_id' => 'required|exists:states,id',
-            'pdf'      => 'required|mimes:pdf|max:102400',
+            'pdf'      => 'required|mimes:pdf|max:2097152',
+        ], [
+            'pdf.max' => 'The PDF must not be larger than 2 GB.',
         ]);
 
         $path = $request->file('pdf')->store('brochures', 'public');
@@ -54,6 +56,15 @@ class BrochureController extends Controller
         ]);
 
         $this->sendBrochureNotification($brochure);
+
+        if ($request->expectsJson()) {
+            $request->session()->flash('success', 'Brochure uploaded successfully');
+
+            return response()->json([
+                'message' => 'Brochure uploaded successfully',
+                'redirect_url' => route('brochure.index'),
+            ]);
+        }
 
         return redirect()->route('brochure.index')->with('success', 'Brochure uploaded successfully');
     }
