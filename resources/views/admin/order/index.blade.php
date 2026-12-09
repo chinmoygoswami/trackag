@@ -1,6 +1,30 @@
 @extends('admin.layout.layout')
 @section('title', 'Order List | Trackag')
 
+@push('styles')
+<style>
+    .order-table-container { max-width: 100%; overflow-x: auto; }
+    #order-table { width: 100%; min-width: 2265px; table-layout: fixed; }
+    #order-table th, #order-table td { padding: .75rem; vertical-align: middle; }
+    #order-table thead th { white-space: normal; }
+    #order-table td { overflow-wrap: anywhere; }
+    #order-table th:first-child, #order-table td:first-child,
+    #order-table th:nth-child(8), #order-table td:nth-child(8),
+    #order-table th:nth-child(9), #order-table td:nth-child(9),
+    #order-table th:nth-child(10), #order-table td:nth-child(10),
+    #order-table th:nth-child(12), #order-table td:nth-child(12),
+    #order-table th:nth-child(13), #order-table td:nth-child(13) { text-align: center; }
+    #order-table th:nth-child(11), #order-table td:nth-child(11) { text-align: right; }
+    #order-table td:nth-child(2), #order-table td:nth-child(4),
+    #order-table td:nth-child(8),
+    #order-table td:nth-child(9), #order-table td:nth-child(10),
+    #order-table td:nth-child(11), #order-table td:nth-child(13) { white-space: nowrap; }
+    #order-table .badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    #order-table .status-change { width: 100%; min-width: 164px; }
+    #order-table .order-transport, #order-table .order-remark-text { white-space: pre-wrap; }
+</style>
+@endpush
+
 @section('content')
 
     <main class="app-main">
@@ -151,13 +175,30 @@
 
                     <div class="card-body">
 
-                        <div class="table-responsive">
+                        <div class="table-responsive order-table-container" role="region" aria-label="Order list" tabindex="0">
 
                             <table id="order-table" class="table table-bordered table-hover table-striped">
+                                <colgroup>
+                                    <col style="width: 60px;">
+                                    <col style="width: 120px;">
+                                    <col style="width: 128px;">
+                                    <col style="width: 92px;">
+                                    <col style="width: 150px;">
+                                    <col style="width: 210px;">
+                                    <col style="width: 170px;">
+                                    <col style="width: 85px;">
+                                    <col style="width: 95px;">
+                                    <col style="width: 85px;">
+                                    <col style="width: 140px;">
+                                    <col style="width: 190px;">
+                                    <col style="width: 110px;">
+                                    <col style="width: 210px;">
+                                    <col style="width: 320px;">
+                                </colgroup>
 
                                 <thead>
                                     <tr>
-                                        <th width="40"></th>
+                                        <th aria-label="Order details"></th>
                                         <th>Date</th>
                                         <th>State</th>
                                         <th>Order Type</th>
@@ -168,7 +209,7 @@
                                         <th>Dispatched</th>
                                         <th>Pending</th>
                                         <th>Amount</th>
-                                        <th width="160">Status</th>
+                                        <th>Status</th>
                                         <th>Images</th>
                                         <th>Preferred Transport</th>
                                         <th>Remarks</th>
@@ -281,18 +322,18 @@
                                                 <span class="text-muted">—</span>
                                             @endif
                                         </td>
-                                        <td style="min-width: 180px; max-width: 280px; white-space: pre-wrap; overflow-wrap: anywhere;">{{ filled($order->preferred_transport) ? $order->preferred_transport : '—' }}</td>
-                                        <td style="min-width: 220px; max-width: 360px; overflow-wrap: anywhere;">
+                                        <td class="order-transport">{{ filled($order->preferred_transport) ? $order->preferred_transport : '—' }}</td>
+                                        <td class="order-remarks">
                                             @if(filled($order->remark))
                                                 <div class="mb-2">
                                                     <strong>Order remark</strong>
-                                                    <div style="white-space: pre-wrap;">{{ $order->remark }}</div>
+                                                    <div class="order-remark-text">{{ $order->remark }}</div>
                                                 </div>
                                             @endif
                                             @if(filled($order->remark2))
                                                 <div>
                                                     <strong>Status remark</strong>
-                                                    <div style="white-space: pre-wrap;">{{ $order->remark2 }}</div>
+                                                    <div class="order-remark-text">{{ $order->remark2 }}</div>
                                                 </div>
                                             @endif
                                             @if(blank($order->remark) && blank($order->remark2))
@@ -595,7 +636,8 @@
         $(function () {
 
             $('#order-table').DataTable({
-                responsive: true,
+                responsive: false,
+                autoWidth: false,
                 pageLength: 10,
                 ordering: false
             });
