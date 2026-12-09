@@ -168,6 +168,7 @@
                         'admin/party',
                         'admin/party/*',
                         'admin/party-visit-report*',
+                        'admin/party-followups*',
                         'admin/new-party*',
                         'admin/party-payment*',
                         'admin/party-performance*',
@@ -192,6 +193,16 @@
                                 <p>Party Visit</p>
                             </a>
                         </li>
+
+                        @can('view_party_visit')
+                        <li class="nav-item">
+                            <a href="{{ route('party-followups') }}"
+                               class="nav-link {{ request()->routeIs('party-followups') ? 'active' : '' }}">
+                                <i class="bi bi-calendar-check me-2"></i>
+                                <p>Party Follow-up Report</p>
+                            </a>
+                        </li>
+                        @endcan
 
                         {{-- Party Visit Report --}}
                         <li class="nav-item">
@@ -465,7 +476,7 @@
 
                 @php
                     $reportsActive = request()->is('admin/product-monthwise-report/*', 'admin/order-report*', 'admin/farmer-order-report*')
-                        || request()->routeIs('party.monthly.employee-report', 'party.monthly.state-report', 'party-followups');
+                        || request()->routeIs('party.monthly.employee-report', 'party.monthly.state-report');
                 @endphp
                 {{-- Reports --}}
 
@@ -476,15 +487,6 @@
                         <p>Reports<i class="bi bi-chevron-right ms-auto"></i></p>
                     </a>
                     <ul class="nav nav-treeview" style="{{ $reportsActive ? 'display:block;' : '' }}">
-                        @can('view_party_visit')
-                        <li class="nav-item">
-                            <a href="{{ route('party-followups') }}"
-                               class="nav-link {{ request()->routeIs('party-followups') ? 'active' : '' }}">
-                                <i class="bi bi-calendar-check me-2"></i>
-                                <p>Party Follow-up Report</p>
-                            </a>
-                        </li>
-                        @endcan
                         @can('view_order')
                         @foreach(['party' => 'Party', 'employee' => 'Employee', 'state' => 'State'] as $dimension => $caption)
                         <li class="nav-item">
