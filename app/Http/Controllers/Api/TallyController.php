@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tally\OpeningClosingRequest;
+use App\Http\Requests\Tally\InvoiceOutstandingRequest;
+use App\Models\TallyInvoiceOutstanding;
 use App\Http\Requests\Tally\PartySyncRequest;
 use App\Http\Requests\Tally\SalesBillRequest;
 use Illuminate\Http\JsonResponse;
@@ -123,12 +125,49 @@ class TallyController extends Controller
         }
     }
 
-    private function successResponse(): JsonResponse
+    public function invoiceOutstanding(InvoiceOutstandingRequest $request): JsonResponse
+    {
+        try {
+            $items = $request->validated()['Data'];
+            $model = new TallyInvoiceOutstanding;
+            $connection = $model->getConnection();
+            $connection->transaction(function () use ($connection, $model, $items) {
+                foreach ($items as $item) {
+                    $timestamp = now();
+                    $connection->table($model->getTable())->upsert([
+                        'sr_no' => $item['sr_no'] ?? null,
+                        'financial_year' => $item['financial_year'],
+                        'invoice_date' => $item['invoice_date'],
+                        'invoice_no' => $item['invoice_no'],
+                        'party_name' => $item['party_name'],
+                        'bill_type' => $item['bill_type'],
+                        'bill_amount' => $item['bill_amount'],
+                        'credit_amount' => $item['credit_amount'],
+                        'pending_amount' => $item['pending_amount'],
+                        'due_on' => $item['due_on'] ?? null,
+                        'overdue_by' => $item['overdue_by'] ?? null,
+                        'raw_payload' => json_encode($item, JSON_THROW_ON_ERROR),
+                        'created_at' => $timestamp,
+                        'updated_at' => $timestamp,
+                    ], ['financial_year', 'invoice_no', 'party_name', 'bill_type'], [
+                        'sr_no', 'invoice_date', 'bill_amount', 'credit_amount', 'pending_amount',
+                        'due_on', 'overdue_by', 'raw_payload', 'updated_at',
+                    ]);
+                }
+            });
+
+            return $this->successResponse(count($items));
+        } catch (Throwable $exception) {
+            return $this->errorResponse($exception, 'invoice-outstanding');
+        }
+    }
+
+    private function successResponse(int $count = 0): JsonResponse
     {
         return response()->json([
             'status' => true,
             'success' => true,
-            'count' => 0,
+            'count' => $count,
             'message' => 'Data received successfully',
             'data' => [],
         ]);

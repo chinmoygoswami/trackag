@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\TourType;
 
 use Illuminate\Http\Request;
 
@@ -15,7 +16,7 @@ class TourTypeController extends Controller
     }
     public function index()
     {
-        $tourtypes = tourtype::with('company')->latest()->get();
+        $tourtypes = TourType::with('company')->latest()->get();
         return view('admin.trips.tourtype.index', compact('tourtypes'));
     }
 

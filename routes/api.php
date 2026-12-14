@@ -51,6 +51,7 @@ Route::prefix('tally')->group(function () {
         Route::get('/opening-closing', [TallyController::class, 'openingClosing']);
         Route::post('/opening-closing', [TallyController::class, 'openingClosing']);
         Route::post('/partywise-payment-credit', [TallyController::class, 'partywisePaymentCredit']);
+        Route::post('/invoice-outstanding', [TallyController::class, 'invoiceOutstanding']);
 
     });
 

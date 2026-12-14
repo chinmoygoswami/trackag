@@ -4980,6 +4980,538 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "Tally Invoice Outstanding",
+            "description": "Independent invoice-wise outstanding import matching the existing Tally authentication, Data array and response structure. Adds only tally_invoice_outstandings; existing core business logic is unchanged. Import and repeat-sync examples included. Deploy the central/tenant migration as applicable before use.",
+            "item": [
+                {
+                    "name": "Import Invoice Outstanding",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Company-Code",
+                                "value": "{{company_code}}"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "tally",
+                                "invoice-outstanding"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"20000.00\",\n      \"pending_amount\": \"30000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    },\n    {\n      \"sr_no\": \"2\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-12-10\",\n      \"invoice_no\": \"INV-1002\",\n      \"party_name\": \"Another Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"25000.00\",\n      \"credit_amount\": \"0.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2027-01-09\",\n      \"overdue_by\": 0\n    }\n  ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                    },
+                    "response": [
+                        {
+                            "name": "Success",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"20000.00\",\n      \"pending_amount\": \"30000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    },\n    {\n      \"sr_no\": \"2\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-12-10\",\n      \"invoice_no\": \"INV-1002\",\n      \"party_name\": \"Another Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"25000.00\",\n      \"credit_amount\": \"0.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2027-01-09\",\n      \"overdue_by\": 0\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": true,\n  \"success\": true,\n  \"count\": 2,\n  \"message\": \"Data received successfully\",\n  \"data\": []\n}"
+                        },
+                        {
+                            "name": "Unauthorized",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"20000.00\",\n      \"pending_amount\": \"30000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    },\n    {\n      \"sr_no\": \"2\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-12-10\",\n      \"invoice_no\": \"INV-1002\",\n      \"party_name\": \"Another Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"25000.00\",\n      \"credit_amount\": \"0.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2027-01-09\",\n      \"overdue_by\": 0\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 401,
+                            "status": "Unauthorized",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": false,\n  \"message\": \"Invalid or expired token\"\n}"
+                        },
+                        {
+                            "name": "Validation failed",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"20000.00\",\n      \"pending_amount\": \"30000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    },\n    {\n      \"sr_no\": \"2\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-12-10\",\n      \"invoice_no\": \"INV-1002\",\n      \"party_name\": \"Another Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"25000.00\",\n      \"credit_amount\": \"0.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2027-01-09\",\n      \"overdue_by\": 0\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Entity",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": {\n    \"Data.0.invoice_no\": [\n      \"The Data.0.invoice_no field is required.\"\n    ]\n  }\n}"
+                        },
+                        {
+                            "name": "Import failed",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"20000.00\",\n      \"pending_amount\": \"30000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    },\n    {\n      \"sr_no\": \"2\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-12-10\",\n      \"invoice_no\": \"INV-1002\",\n      \"party_name\": \"Another Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"25000.00\",\n      \"credit_amount\": \"0.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2027-01-09\",\n      \"overdue_by\": 0\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 500,
+                            "status": "Internal Server Error",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": false,\n  \"message\": \"Something went wrong\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Re-sync Existing Invoice",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Company-Code",
+                                "value": "{{company_code}}"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "tally",
+                                "invoice-outstanding"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"25000.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    }\n  ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                    },
+                    "response": [
+                        {
+                            "name": "Success",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"25000.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 200,
+                            "status": "OK",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": true,\n  \"success\": true,\n  \"count\": 1,\n  \"message\": \"Data received successfully\",\n  \"data\": []\n}"
+                        },
+                        {
+                            "name": "Unauthorized",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"25000.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 401,
+                            "status": "Unauthorized",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": false,\n  \"message\": \"Invalid or expired token\"\n}"
+                        },
+                        {
+                            "name": "Validation failed",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"25000.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 422,
+                            "status": "Unprocessable Entity",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": false,\n  \"message\": \"Validation failed\",\n  \"errors\": {\n    \"Data.0.invoice_no\": [\n      \"The Data.0.invoice_no field is required.\"\n    ]\n  }\n}"
+                        },
+                        {
+                            "name": "Import failed",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "X-Company-Code",
+                                        "value": "{{company_code}}"
+                                    },
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "api",
+                                        "tally",
+                                        "invoice-outstanding"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-11-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"25000.00\",\n      \"pending_amount\": \"25000.00\",\n      \"due_on\": \"2026-12-01\",\n      \"overdue_by\": 13\n    }\n  ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "Uses the existing Tally login token and X-Company-Code. Import 1–1000 rows under Data. Identity: financial_year + invoice_no + party_name + bill_type. Re-sync updates the matching invoice. Amounts and overdue days are stored as supplied; no existing balances, payments or plans are changed. Dates use YYYY-MM-DD; sr_no is a string; overdue_by is non-negative integer days. Requires the new tally_invoice_outstandings migration in the selected tenant. See docs/tally-invoice-outstanding-api.md."
+                            },
+                            "code": 500,
+                            "status": "Internal Server Error",
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": false,\n  \"message\": \"Something went wrong\"\n}"
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "variable": [
