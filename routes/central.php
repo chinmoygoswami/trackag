@@ -235,6 +235,8 @@ Route::middleware(['web'])->group(function () {
             Route::get('farmer-order/{farmerOrder}/dispatch-data', [FarmerOrderController::class, 'adminDispatchData'])->name('farmer-order.dispatch.data');
             Route::post('farmer-order/dispatch/store', [FarmerOrderController::class, 'adminDispatch'])->name('farmer-order.dispatch.store');
             Route::view('sales-bill-register', 'admin.order.sales_bill_register')->name('sales.bill.register');
+            Route::get('party-outstanding', [\App\Http\Controllers\PartyOutstandingController::class, 'index'])->name('party.outstanding');
+            Route::post('party-outstanding/bulk-delete', [\App\Http\Controllers\PartyOutstandingController::class, 'bulkDelete'])->name('party.outstanding.bulk-delete');
 
             Route::post('tally/bulk-delete/sales-bill', function (\Illuminate\Http\Request $request) {
                 \App\Models\TallySalesBill::whereIn('id', $request->ids ?? [])->delete();

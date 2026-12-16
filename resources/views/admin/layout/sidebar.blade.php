@@ -568,7 +568,7 @@
                 || request()->is('admin/crop-sub-categories*')
                 || request()->is('admin/product-price-list*')
                 || request()->routeIs('party.sync')
-                || request()->routeIs('sales.bill.register')
+                || request()->routeIs('sales.bill.register') || request()->routeIs('party.outstanding')
                 || request()->routeIs('party.opening.closing');
                 @endphp
                 <li class="nav-item {{ $masterActive ? 'menu-open' : '' }}">
@@ -1035,7 +1035,7 @@
                         {{-- Integration Menu --}}
                         @if(auth()->check() && (auth()->user()->hasRole('sub_admin') || auth()->user()->hasRole('master_admin')))
                         @php
-                            $isIntegrationMenu = request()->routeIs('party.sync') || request()->routeIs('sales.bill.register') || request()->routeIs('party.opening.closing') || request()->routeIs('partywise.payment.credit');
+                            $isIntegrationMenu = request()->routeIs('party.sync') || request()->routeIs('sales.bill.register') || request()->routeIs('party.outstanding') || request()->routeIs('party.opening.closing') || request()->routeIs('partywise.payment.credit');
                         @endphp
                         <li class="nav-item {{ $isIntegrationMenu ? 'menu-open' : '' }}">
                             <a href="#" class="nav-link {{ $isIntegrationMenu ? 'active' : '' }}">
@@ -1054,6 +1054,12 @@
                                 <li class="nav-item">
                                     <a href="{{ route('sales.bill.register') }}" class="nav-link {{ request()->routeIs('sales.bill.register') ? 'active' : '' }}">
                                         <i class="bi bi-circle me-2"></i><p>Sales Bill Register</p>
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a href="{{ route('party.outstanding') }}" class="nav-link {{ request()->routeIs('party.outstanding') ? 'active' : '' }}">
+                                        <i class="bi bi-circle me-2"></i><p>Party Outstanding</p>
                                     </a>
                                 </li>
 
