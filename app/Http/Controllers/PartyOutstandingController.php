@@ -11,7 +11,10 @@ class PartyOutstandingController extends Controller
 {
     public function index(): View
     {
-        $records = TallyInvoiceOutstanding::orderByDesc('id')->get();
+        $model = new TallyInvoiceOutstanding;
+        $records = $model->getConnection()->getSchemaBuilder()->hasTable($model->getTable())
+            ? $model->newQuery()->orderByDesc('id')->get()
+            : collect();
 
         return view('admin.order.party_outstanding', compact('records'));
     }
