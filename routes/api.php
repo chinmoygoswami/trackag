@@ -101,6 +101,7 @@ Route::middleware([TenantAuthenticate::class])->group(function () {
     Route::get('/admin/farm-visit-report', [AdminFarmVisitReportController::class, 'index']);
     Route::get('/admin/party-visit-report', [AdminPartyVisitReportController::class, 'index']);
     Route::get('/admin/order-report', [AdminOrderReportController::class, 'index']);
+    Route::get('/admin/order/{id}/dispatch-data', [OrderController::class, 'dispatchData'])->whereNumber('id');
     Route::get('/admin/farmer-order-report', [FarmerOrderController::class, 'adminReport']);
     Route::get('/admin/party-performance', [PartyPerformanceController::class, 'index']);
     Route::get('/admin/all-products', [MasterDataController::class, 'products']);

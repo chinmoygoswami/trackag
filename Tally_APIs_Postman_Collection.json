@@ -2089,6 +2089,66 @@
                             }
                         }
                     ]
+                },
+                {
+                    "name": "Party Order Dispatch Data (Mobile Login)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Company-Code",
+                                "value": "{{company_code}}"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{mobile_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/admin/order/{{party_order_id}}/dispatch-data",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "order",
+                                "{{party_order_id}}",
+                                "dispatch-data"
+                            ]
+                        },
+                        "description": "Run the existing Mobile Login request (POST /api/login_new) first, which saves mobile_token. Set company_code and party_order_id. Requires Authorization: Bearer {{mobile_token}} and X-Company-Code. No admin web login, session cookie or CSRF token required. Master Admin/Sub Admin can view all tenant orders; other users can view only their own. Returns the same status, order, items and dispatches structure as the web dispatch-data route. Available after deploying this API addition.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [],
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Dispatch data returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "pm.test(\"Dispatch data returns JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                                    "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+                                    "    const j = pm.response.json();",
+                                    "    pm.test(\"Dispatch response contains order, items and dispatches\", function () {",
+                                    "        pm.expect(j.status).to.eql(true);",
+                                    "        pm.expect(String(j.order.id)).to.eql(String(pm.variables.get(\"party_order_id\")));",
+                                    "        pm.expect(j.items).to.be.an(\"array\");",
+                                    "        pm.expect(j.dispatches).to.be.an(\"array\");",
+                                    "    });",
+                                    "    if (j.status && j.items?.[0]?.id) pm.collectionVariables.set(\"party_order_item_id\", j.items[0].id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
                 }
             ]
         },
@@ -2241,10 +2301,6 @@
                             {
                                 "key": "Accept",
                                 "value": "application/json"
-                            },
-                            {
-                                "key": "X-CSRF-TOKEN",
-                                "value": "{{admin_csrf_token}}"
                             }
                         ],
                         "url": {
@@ -2258,7 +2314,8 @@
                                 "{{party_order_id}}",
                                 "dispatch-data"
                             ]
-                        }
+                        },
+                        "description": "Read-only dispatch details. Run Admin Login Page (Get Session and CSRF), then Admin Login (Create Session), with the Postman cookie jar enabled. Uses the Laravel admin session cookie, not a mobile/Tally Bearer token. Set party_order_id to an existing party order ID. Verified on https://testing1.trackag.in/admin/order/15/dispatch-data: HTTP 200, status true, order MH-ORD-0005, 1 item and 1 dispatch. Response keys: status, order, items, dispatches; dispatch transport information is nested under detail. GET does not require a CSRF header."
                     },
                     "response": [],
                     "event": [
@@ -2267,8 +2324,18 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "const j=pm.response.json();",
-                                    "if(j?.items?.[0]?.id) pm.collectionVariables.set(\"party_order_item_id\",j.items[0].id);"
+                                    "pm.test(\"Dispatch data returns HTTP 200\", function () { pm.response.to.have.status(200); });",
+                                    "pm.test(\"Dispatch data returns JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+                                    "if ((pm.response.headers.get(\"Content-Type\") || \"\").includes(\"application/json\")) {",
+                                    "    const j = pm.response.json();",
+                                    "    pm.test(\"Dispatch response contains order, items and dispatches\", function () {",
+                                    "        pm.expect(j.status).to.eql(true);",
+                                    "        pm.expect(String(j.order.id)).to.eql(String(pm.variables.get(\"party_order_id\")));",
+                                    "        pm.expect(j.items).to.be.an(\"array\");",
+                                    "        pm.expect(j.dispatches).to.be.an(\"array\");",
+                                    "    });",
+                                    "    if (j.status && j.items?.[0]?.id) pm.collectionVariables.set(\"party_order_item_id\", j.items[0].id);",
+                                    "}"
                                 ]
                             }
                         }
@@ -2810,7 +2877,10 @@
                     },
                     "response": []
                 }
-            ]
+            ],
+            "auth": {
+                "type": "noauth"
+            }
         },
         {
             "name": "Payment Collection Plans - Mobile APIs",

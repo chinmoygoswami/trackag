@@ -16,6 +16,23 @@ use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
+    public function dispatchData(Request $request, $id)
+    {
+        $user = $request->user();
+        $query = Order::query();
+
+        if (!$user->hasAnyRole(['master_admin', 'sub_admin'])) {
+            $query->where('user_id', $user->id);
+        }
+
+        $order = $query->find($id);
+        if (!$order) {
+            return response()->json(['status' => false, 'message' => 'Order not found'], 404);
+        }
+
+        return app(\App\Http\Controllers\OrderController::class)->getDispatchData($order);
+    }
+
     public function getProductList(Request $request)
     {
         $request->validate([
