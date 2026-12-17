@@ -162,6 +162,25 @@ class TallyController extends Controller
         }
     }
 
+    public function deleteInvoiceOutstanding(): JsonResponse
+    {
+        try {
+            $model = new TallyInvoiceOutstanding;
+            $connection = $model->getConnection();
+            $deleted = $connection->transaction(fn () => $connection->table($model->getTable())->delete());
+
+            return response()->json([
+                'status' => true,
+                'success' => true,
+                'count' => $deleted,
+                'message' => 'Invoice outstanding data deleted successfully',
+                'data' => [],
+            ]);
+        } catch (Throwable $exception) {
+            return $this->errorResponse($exception, 'invoice-outstanding-delete');
+        }
+    }
+
     private function successResponse(int $count = 0): JsonResponse
     {
         return response()->json([

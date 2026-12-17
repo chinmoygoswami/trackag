@@ -1,0 +1,113 @@
+{
+    "info": {
+        "name": "Tally Invoice Outstanding — Delete All",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Run Tally Login first to save token. Keep the selected company and base URL consistent. Tally login replaces previous Tally tokens for that user."
+    },
+    "item": [
+        {
+            "name": "Tally Login",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"company_code\": \"{{company_code}}\",\n  \"login_id\": \"{{login_id}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/tally/login",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "tally",
+                        "login"
+                    ]
+                }
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "if (jsonData && jsonData.access_token) {",
+                            "    pm.collectionVariables.set(\"token\", jsonData.access_token);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Delete All Invoice Outstanding",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-Company-Code",
+                        "value": "{{company_code}}"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "tally",
+                        "invoice-outstanding"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
+                },
+                "description": "Permanently deletes ALL rows in tally_invoice_outstandings for the company selected by X-Company-Code. No request body. Does not delete other Tally tables or other companies. Run only when you intend to clear this company outstanding data. count is the number of deleted rows; an empty table returns count 0."
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "company_code",
+            "value": "testing1"
+        },
+        {
+            "key": "login_id",
+            "value": ""
+        },
+        {
+            "key": "password",
+            "value": ""
+        },
+        {
+            "key": "token",
+            "value": ""
+        }
+    ]
+}

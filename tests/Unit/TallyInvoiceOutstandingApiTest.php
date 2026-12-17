@@ -54,6 +54,12 @@ class TallyInvoiceOutstandingApiTest extends TestCase
                 if (TallyInvoiceOutstandingApiTest::$failAt === count(TallyInvoiceOutstandingApiTest::$writes)) {
                     throw new RuntimeException('Private database failure details');
                 }
+                if ($query === 'delete from `tally_invoice_outstandings`') {
+                    $count = count(TallyInvoiceOutstandingApiTest::$records[$this->getDatabaseName()] ?? []);
+                    TallyInvoiceOutstandingApiTest::$records[$this->getDatabaseName()] = [];
+
+                    return $count;
+                }
                 if (! preg_match('/^insert into `tally_invoice_outstandings` \((.*?)\) values/', $query, $matches)) {
                     throw new RuntimeException('Unexpected table mutation: '.$query);
                 }
@@ -92,6 +98,35 @@ class TallyInvoiceOutstandingApiTest extends TestCase
             'party_name' => 'Example Agro', 'bill_type' => 'Sales', 'bill_amount' => '50000.00', 'credit_amount' => '20000.00',
             'pending_amount' => '30000.00', 'due_on' => '2026-12-01', 'overdue_by' => 13,
         ], $replace);
+    }
+
+    public function test_delete_all_only_clears_selected_tenant_and_returns_deleted_count(): void
+    {
+        foreach (['tenant_a', 'tenant_b'] as $database) {
+            tenancy()->tenant = (new Tenant)->forceFill(['id' => $database, 'tenancy_db_name' => $database]);
+            $this->send([$this->row(), $this->row(['invoice_no' => 'INV-1002'])]);
+        }
+        $response = (new TallyController)->deleteInvoiceOutstanding();
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame([
+            'status' => true, 'success' => true, 'count' => 2,
+            'message' => 'Invoice outstanding data deleted successfully', 'data' => [],
+        ], $response->getData(true));
+        self::assertCount(2, self::$records['tenant_a']);
+        self::assertSame([], self::$records['tenant_b']);
+        self::assertSame(0, (new TallyController)->deleteInvoiceOutstanding()->getData(true)['count']);
+        $route = $this->app['router']->getRoutes()->match(Request::create('/api/tally/invoice-outstanding', 'DELETE'));
+        self::assertContains(EnsureTallyAccessToken::class, $route->gatherMiddleware());
+    }
+
+    public function test_delete_failure_preserves_records_and_hides_database_details(): void
+    {
+        $this->send([$this->row()]);
+        self::$failAt = count(self::$writes) + 1;
+        $response = (new TallyController)->deleteInvoiceOutstanding();
+        self::assertSame(500, $response->getStatusCode());
+        self::assertSame(['status' => false, 'message' => 'Something went wrong'], $response->getData(true));
+        self::assertCount(1, self::$records['central']);
     }
 
     private function send(array $rows)

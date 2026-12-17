@@ -1,0 +1,126 @@
+{
+    "info": {
+        "name": "Tally Invoice Outstanding — Import",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Run Tally Login first to save token. Keep the selected company and base URL consistent. Tally login replaces previous Tally tokens for that user."
+    },
+    "item": [
+        {
+            "name": "Tally Login",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"company_code\": \"{{company_code}}\",\n  \"login_id\": \"{{login_id}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                    "raw": "{{base_url}}/api/tally/login",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "tally",
+                        "login"
+                    ]
+                }
+            },
+            "response": [],
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "if (jsonData && jsonData.access_token) {",
+                            "    pm.collectionVariables.set(\"token\", jsonData.access_token);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Import Invoice Outstanding",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-Company-Code",
+                        "value": "{{company_code}}"
+                    },
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "{{base_url}}/api/tally/invoice-outstanding",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "tally",
+                        "invoice-outstanding"
+                    ]
+                },
+                "auth": {
+                    "type": "noauth"
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n  \"Data\": [\n    {\n      \"sr_no\": \"1\",\n      \"financial_year\": \"2026-27\",\n      \"invoice_date\": \"2026-12-01\",\n      \"invoice_no\": \"INV-1001\",\n      \"party_name\": \"Example Agro\",\n      \"bill_type\": \"Sales\",\n      \"bill_amount\": \"50000.00\",\n      \"credit_amount\": \"20000.00\",\n      \"pending_amount\": \"30000.00\",\n      \"due_on\": \"2026-12-15\",\n      \"overdue_by\": 2\n    }\n  ]\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "description": "Import or update invoice outstanding records in the company selected by X-Company-Code. Uses Tally login, not mobile login. Data must contain 1–1000 records. Identity: financial_year + invoice_no + party_name + bill_type."
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000"
+        },
+        {
+            "key": "company_code",
+            "value": "testing1"
+        },
+        {
+            "key": "login_id",
+            "value": ""
+        },
+        {
+            "key": "password",
+            "value": ""
+        },
+        {
+            "key": "token",
+            "value": ""
+        }
+    ]
+}
