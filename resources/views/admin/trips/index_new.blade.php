@@ -203,6 +203,10 @@
     {{-- Main Content --}}
     <div class="app-content">
         <div class="container-fluid">
+            @if (session('error'))
+                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+            @endif
+
             <div class="card trip-panel">
                 <div class="card-body">
                     {{-- 🔹 Filter Section --}}

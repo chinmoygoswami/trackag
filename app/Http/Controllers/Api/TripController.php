@@ -142,20 +142,19 @@ class TripController extends BaseController
             $request->validate(['reason' => 'required|string|max:255']);
         }
 
-        $calculatedDistance = app(\App\Http\Controllers\Api\TripLogController::class)->calculateDistanceFromLogsInternal($trip->id) ?? 0;
-        
-        // Ensure calculatedDistance is valid
-        if (!is_finite($calculatedDistance) || $calculatedDistance < 0) {
-            $calculatedDistance = 0;
-        }
+        $calculatedDistance = $status === 'approved'
+            ? app(\App\Services\TripDistance::class)->fromOdometer($trip->starting_km, $trip->end_km)
+            : 0;
 
         if ($status === 'approved') {
             $trip->load('user');
             $monthlyApprovedKm = Trip::where('user_id', $trip->user_id)
+                ->where('id', '!=', $trip->id)
                 ->where('approval_status', 'approved')
                 ->whereYear('trip_date', Carbon::parse($trip->trip_date)->year)
                 ->whereMonth('trip_date', Carbon::parse($trip->trip_date)->month)
-                ->sum('total_distance_km');
+                ->get(['starting_km', 'end_km'])
+                ->sum(fn ($approvedTrip) => max(0, (float) $approvedTrip->end_km - (float) $approvedTrip->starting_km));
 
             $newTotal = $monthlyApprovedKm + $calculatedDistance;
 
@@ -184,7 +183,6 @@ class TripController extends BaseController
             'approval_reason'   => $status === 'denied' ? $reason : null,
             'approved_by'       => Auth::id(),
             'approved_at'       => now(),
-            'total_distance_km' => $calculatedDistance,
         ]);
 
         return response()->json(['status' => 'success', 'message' => 'Trip approval updated']);

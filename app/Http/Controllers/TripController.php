@@ -376,7 +376,7 @@ class TripController extends Controller
         $tripType = $request->input('trip_type'); // full or half
 
         if ($status === 'approved') {
-            if (empty($trip->starting_km) || empty($trip->end_km)) {
+            if ($trip->starting_km === null || $trip->starting_km === '' || $trip->end_km === null || $trip->end_km === '') {
                 return back()->with('error', 'Please fill both Starting KM and Ending KM before approving.');
             }
         }
@@ -389,19 +389,23 @@ class TripController extends Controller
             $request->validate(['trip_type' => 'required|in:full,half']);
         }
 
-        $calculatedDistance = $this->calculateDistanceFromLogs($trip->id);
-
-        // NaN or negative check
-        if (!is_finite($calculatedDistance) || $calculatedDistance < 0) {
-            $calculatedDistance = 0;
+        $calculatedDistance = 0;
+        if ($status === 'approved') {
+            try {
+                $calculatedDistance = app(\App\Services\TripDistance::class)->fromOdometer($trip->starting_km, $trip->end_km);
+            } catch (\Illuminate\Validation\ValidationException $exception) {
+                return back()->with('error', $exception->validator->errors()->first());
+            }
         }
 
         if ($status === 'approved') {
             $monthlyApprovedKm = Trip::where('user_id', $trip->user_id)
+                ->where('id', '!=', $trip->id)
                 ->where('approval_status', 'approved')
                 ->whereYear('trip_date', Carbon::parse($trip->trip_date)->year)
                 ->whereMonth('trip_date', Carbon::parse($trip->trip_date)->month)
-                ->sum('total_distance_km');
+                ->get(['starting_km', 'end_km'])
+                ->sum(fn ($approvedTrip) => max(0, (float) $approvedTrip->end_km - (float) $approvedTrip->starting_km));
 
             $newTotal = $monthlyApprovedKm + $calculatedDistance;
 
@@ -429,7 +433,6 @@ class TripController extends Controller
             'approval_reason'   => $status === 'denied' ? $reason : null,
             'approved_by'       => auth()->id(),
             'approved_at'       => now(),
-            'total_distance_km' => $calculatedDistance,
             'trip_type'         => $status === 'approved' ? $tripType : null,
             'trip_limit_override' => $status === 'approved' ? ($overrideValue ?? 0) : 0,
         ]);

@@ -6,6 +6,10 @@
 <main class="app-main trip-map-page">
     <div class="app-content py-4">
         <div class="container-fluid">
+            @if (session('error'))
+                <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+            @endif
+
 
             <!-- Page Header -->
             <!-- Page Header Row: Title & Subtitle + Back Button -->
