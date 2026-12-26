@@ -103,7 +103,24 @@ class AdminController extends Controller
         }
         
         // Partywise Outstanding
-        $outstandingByState = \App\Models\TallyOpeningClosing::join('customers', 'tally_opening_closings.master_id', '=', 'customers.party_code')
+        $balancesQuery = \App\Models\TallyOpeningClosing::query();
+        $connection = $balancesQuery->getConnection();
+        if ($connection->getSchemaBuilder()->hasColumn('tally_opening_closings', 'master_id')) {
+            $balancesQuery->join('customers', 'tally_opening_closings.master_id', '=', 'customers.party_code');
+        } else {
+            // Older tenants only store ledger names. Skip ambiguous names to avoid counting a balance twice.
+            $partyCodes = $connection->table('tally_party_syncs')
+                ->selectRaw('party_name, MIN(master_id) as master_id')
+                ->whereNotNull('master_id')
+                ->where('master_id', '<>', '')
+                ->groupBy('party_name')
+                ->havingRaw('COUNT(DISTINCT master_id) = 1');
+
+            $balancesQuery->joinSub($partyCodes, 'parties', 'tally_opening_closings.party_name', '=', 'parties.party_name')
+                ->join('customers', 'parties.master_id', '=', 'customers.party_code');
+        }
+
+        $outstandingByState = $balancesQuery
             ->groupBy('customers.state_id')
             ->selectRaw('customers.state_id, SUM(closing_balance_amt) as total')
             ->get()

@@ -192,6 +192,12 @@ class TallyInvoiceOutstandingApiTest extends TestCase
         self::assertCount(1, self::$records['tenant_b']);
     }
 
+    public function test_validation_accepts_more_than_one_thousand_invoices(): void
+    {
+        $payload = ['Data' => array_fill(0, 1001, $this->row())];
+        self::assertTrue(Validator::make($payload, (new InvoiceOutstandingRequest)->rules())->passes());
+    }
+
     public function test_validation_rejects_invalid_rows_and_accepts_optional_empty_fields(): void
     {
         $rules = (new InvoiceOutstandingRequest)->rules();

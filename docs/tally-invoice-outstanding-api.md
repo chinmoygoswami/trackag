@@ -48,7 +48,7 @@ Use `access_token` from the login response. Mobile tokens are not accepted by th
 | Due on | `due_on` | Optional date, `YYYY-MM-DD`, or null |
 | Over Due by | `overdue_by` | Optional integer days, 0–2147483647, or null |
 
-`Data` is case-sensitive and must be a nonempty array with 1–1000 records. Each record accepts only the fields above. Required amount fields accept JSON numbers or numeric strings with at most 13 whole digits and two decimals. Strings are recommended to preserve decimal precision. Zero and negative monetary values are accepted; commas, currency symbols, scientific-notation strings and excess decimal precision are rejected.
+`Data` is case-sensitive and must be a nonempty array with no fixed record count limit. Each record accepts only the fields above. Required amount fields accept JSON numbers or numeric strings with at most 13 whole digits and two decimals. Strings are recommended to preserve decimal precision. Zero and negative monetary values are accepted; commas, currency symbols, scientific-notation strings and excess decimal precision are rejected.
 
 The API stores pending amount, financial year and overdue days as supplied. It does not calculate `bill_amount - credit_amount`, infer a financial year, or update overdue days when time passes. Send updated values on subsequent syncs. Nullable optional fields can be omitted; on re-sync omission clears those fields to null.
 

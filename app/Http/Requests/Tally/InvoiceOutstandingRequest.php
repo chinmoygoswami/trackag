@@ -9,7 +9,7 @@ class InvoiceOutstandingRequest extends TallyFormRequest
         $amount = ['required', 'numeric', 'regex:/\A-?[0-9]{1,13}(?:\.[0-9]{1,2})?\z/'];
 
         return [
-            'Data' => ['required', 'array', 'min:1', 'max:1000'],
+            'Data' => ['required', 'array', 'min:1'],
             'Data.*' => ['required', 'array:sr_no,financial_year,invoice_date,invoice_no,party_name,bill_type,bill_amount,credit_amount,pending_amount,due_on,overdue_by'],
             'Data.*.sr_no' => ['nullable', 'string', 'max:255'],
             'Data.*.financial_year' => ['required', 'string', 'max:20'],

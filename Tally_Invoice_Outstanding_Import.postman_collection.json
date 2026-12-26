@@ -96,7 +96,7 @@
                         }
                     }
                 },
-                "description": "Import or update invoice outstanding records in the company selected by X-Company-Code. Uses Tally login, not mobile login. Data must contain 1–1000 records. Identity: financial_year + invoice_no + party_name + bill_type."
+                "description": "Import or update invoice outstanding records in the company selected by X-Company-Code. Uses Tally login, not mobile login. Data must contain at least one record. Identity: financial_year + invoice_no + party_name + bill_type."
             },
             "response": []
         }
