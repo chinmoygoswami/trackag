@@ -36,6 +36,7 @@ Use `access_token` from the login response. Mobile tokens are not accepted by th
 
 | Tally column | JSON field | Type and requirement |
 | --- | --- | --- |
+| Party Master ID | `master_id` | Optional string, up to 255 characters. Use the same ID as Party Sync. |
 | Sr. No. | `sr_no` | Optional string, up to 255 characters; send `"1"`, not numeric `1` |
 | Financial Year | `financial_year` | Required string, up to 20 characters, such as `2026-27` |
 | Invoice Date | `invoice_date` | Required date, `YYYY-MM-DD`, years 1000–9999 |
@@ -58,6 +59,7 @@ The API stores pending amount, financial year and overdue days as supplied. It d
 {
   "Data": [
     {
+      "master_id": "10045",
       "sr_no": "1",
       "financial_year": "2026-27",
       "invoice_date": "2026-11-01",
@@ -103,7 +105,7 @@ The envelope matches the existing Tally APIs. For this endpoint, `count` is the 
 
 ## Re syncing an invoice
 
-A record is identified by the combination of `financial_year`, `invoice_no`, `party_name` and `bill_type`. Re-sending this identity updates its amounts, invoice date, due date, overdue days, serial number and raw payload. It does not create a duplicate. The same invoice number can exist for another party, financial year or bill type. `sr_no` is a display value, not an identity key.
+A record is identified by the combination of `financial_year`, `invoice_no`, `party_name` and `bill_type`. Re-sending this identity updates its amounts, invoice date, due date, overdue days, serial number, party master ID and raw payload. It does not create a duplicate. The same invoice number can exist for another party, financial year or bill type. `sr_no` is a display value, not an identity key.
 
 To update the first invoice after another payment:
 
@@ -111,6 +113,7 @@ To update the first invoice after another payment:
 {
   "Data": [
     {
+      "master_id": "10045",
       "sr_no": "1",
       "financial_year": "2026-27",
       "invoice_date": "2026-11-01",
@@ -190,6 +193,13 @@ For a specific tenant, replace the tenant ID:
 
 ```bash
 php artisan tenants:migrate --tenants=YOUR_TENANT_ID --path=database/migrations/tenant/2026_12_14_000001_create_tally_invoice_outstandings_table.php
+```
+
+For existing tables, run the following upgrade on the central database and each applicable tenant before importing. Existing rows start with a null `master_id` until re-synced.
+
+```bash
+php artisan migrate --path=database/migrations/2026_12_26_000001_add_master_id_to_tally_invoice_outstandings_table.php
+php artisan tenants:migrate --tenants=YOUR_TENANT_ID --path=database/migrations/tenant/2026_12_26_000001_add_master_id_to_tally_invoice_outstandings_table.php
 ```
 
 The Tally import writes to the tenant selected by `X-Company-Code`; the migration must be present in that tenant database before importing. Migrations are included but have not been run as part of implementation. This addition supplies an import endpoint only; it does not automatically surface these records in existing pages or mobile reports.

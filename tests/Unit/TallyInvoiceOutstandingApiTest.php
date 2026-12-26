@@ -157,6 +157,22 @@ class TallyInvoiceOutstandingApiTest extends TestCase
         self::assertSame($row, json_decode($record['raw_payload'], true));
     }
 
+    public function test_party_master_id_is_optional_and_does_not_change_invoice_identity(): void
+    {
+        $rules = (new InvoiceOutstandingRequest)->rules();
+        $row = $this->row(['master_id' => '00123']);
+        $this->send(Validator::make(['Data' => [$row]], $rules)->validate()['Data']);
+        self::assertSame('00123', array_values(self::$records['central'])[0]['master_id']);
+        $this->send([$this->row(['master_id' => '00456'])]);
+        self::assertCount(1, self::$records['central']);
+        self::assertSame('00456', array_values(self::$records['central'])[0]['master_id']);
+        $this->send([$this->row(['master_id' => '00456', 'invoice_no' => 'INV-1002'])]);
+        self::assertCount(2, self::$records['central']);
+        foreach ([123, str_repeat('a', 256)] as $invalid) {
+            self::assertTrue(Validator::make(['Data' => [$this->row(['master_id' => $invalid])]], $rules)->fails());
+        }
+    }
+
     public function test_resync_updates_same_identity_but_preserves_other_parties_years_and_bill_types(): void
     {
         $this->send([$this->row()]);

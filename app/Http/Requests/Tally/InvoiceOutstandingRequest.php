@@ -10,7 +10,8 @@ class InvoiceOutstandingRequest extends TallyFormRequest
 
         return [
             'Data' => ['required', 'array', 'min:1'],
-            'Data.*' => ['required', 'array:sr_no,financial_year,invoice_date,invoice_no,party_name,bill_type,bill_amount,credit_amount,pending_amount,due_on,overdue_by'],
+            'Data.*' => ['required', 'array:master_id,sr_no,financial_year,invoice_date,invoice_no,party_name,bill_type,bill_amount,credit_amount,pending_amount,due_on,overdue_by'],
+            'Data.*.master_id' => ['nullable', 'string', 'max:255'],
             'Data.*.sr_no' => ['nullable', 'string', 'max:255'],
             'Data.*.financial_year' => ['required', 'string', 'max:20'],
             'Data.*.invoice_date' => ['required', 'date_format:Y-m-d', 'regex:/\A[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}\z/'],

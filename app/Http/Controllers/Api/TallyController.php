@@ -135,6 +135,7 @@ class TallyController extends Controller
                 foreach ($items as $item) {
                     $timestamp = now();
                     $connection->table($model->getTable())->upsert([
+                        'master_id' => $item['master_id'] ?? null,
                         'sr_no' => $item['sr_no'] ?? null,
                         'financial_year' => $item['financial_year'],
                         'invoice_date' => $item['invoice_date'],
@@ -150,7 +151,7 @@ class TallyController extends Controller
                         'created_at' => $timestamp,
                         'updated_at' => $timestamp,
                     ], ['financial_year', 'invoice_no', 'party_name', 'bill_type'], [
-                        'sr_no', 'invoice_date', 'bill_amount', 'credit_amount', 'pending_amount',
+                        'master_id', 'sr_no', 'invoice_date', 'bill_amount', 'credit_amount', 'pending_amount',
                         'due_on', 'overdue_by', 'raw_payload', 'updated_at',
                     ]);
                 }

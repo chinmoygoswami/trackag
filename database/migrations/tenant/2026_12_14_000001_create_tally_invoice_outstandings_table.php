@@ -14,6 +14,7 @@ return new class extends Migration
 
         Schema::create('tally_invoice_outstandings', function (Blueprint $table) {
             $table->id();
+            $table->string('master_id')->nullable();
             $table->string('sr_no')->nullable();
             $table->string('financial_year', 20);
             $table->date('invoice_date')->index();

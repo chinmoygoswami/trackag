@@ -10,7 +10,7 @@ class TallyInvoiceOutstanding extends Model
     use TenantConnectionTrait;
 
     protected $fillable = [
-        'sr_no', 'financial_year', 'invoice_date', 'invoice_no', 'party_name', 'bill_type',
+        'master_id', 'sr_no', 'financial_year', 'invoice_date', 'invoice_no', 'party_name', 'bill_type',
         'bill_amount', 'credit_amount', 'pending_amount', 'due_on', 'overdue_by', 'raw_payload',
     ];
 
