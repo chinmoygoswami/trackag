@@ -14,6 +14,22 @@ class PartyOutstandingAgeingController extends Controller
 {
     public function __invoke(Request $request, PartyOutstandingAgeing $report): View
     {
+        $model = new TallyInvoiceOutstanding;
+        if (! in_array($request->getHost(), config('tenancy.central_domains'), true)) {
+            // Capture the domain middleware's selection before model resolution can switch connections.
+            $database = config('database.connections.tenant.database');
+            abort_unless(config('database.default') === 'tenant' && $database && $database !== 'default_tenant_db', 403);
+            // Reject stale context before the shared model trait can reconfigure the tenant connection.
+            abort_if(tenancy()->tenant && tenancy()->tenant->getDatabaseName() !== $database, 403);
+            $connection = $model->getConnection();
+            $tenant = tenancy()->tenant;
+            abort_unless($tenant && $tenant->getDatabaseName() === $database
+                && $connection->getName() === 'tenant' && $connection->getDatabaseName() === $database
+                && $request->hasSession() && $request->session()->get('logged_in_tenant_id') === $tenant->id, 403);
+        } else {
+            abort_if(tenancy()->tenant !== null || $model->getConnectionName() !== 'mysql', 403);
+        }
+
         $user = $request->user();
         $employeeIds = $user->hasAnyRole(['master_admin', 'sub_admin']) ? null
             : User::where('reporting_to', $user->id)->pluck('id')->push($user->id)->all();
@@ -22,7 +38,6 @@ class PartyOutstandingAgeingController extends Controller
             ->where('type', 'web')->where('is_active', 1)
             ->get(['id', 'party_code', 'agro_name', 'user_id', 'state_id']);
 
-        $model = new TallyInvoiceOutstanding;
         $schema = $model->getConnection()->getSchemaBuilder();
         $rows = [];
         if ($schema->hasTable($model->getTable())) {

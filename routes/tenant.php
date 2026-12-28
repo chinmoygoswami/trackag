@@ -112,6 +112,8 @@ Route::prefix('admin')->group(function () {
                 Route::patch('payment-collection-plan/{plan}/review', 'review')->whereNumber('plan')->name('payment-collection-plan.review');
             });
         Route::get('order-report', [OrderController::class, 'report'])->name('order.report');
+        Route::get('party-outstanding-report', \App\Http\Controllers\PartyOutstandingAgeingController::class)
+            ->middleware('permission:view_order')->name('reports.party-outstanding');
         Route::get('product-monthwise-report/{dimension}', [\App\Http\Controllers\MonthlyProductReportController::class, 'index'])
             ->whereIn('dimension', ['party', 'employee', 'state'])
             ->middleware('permission:view_order')->name('reports.monthly-products');
