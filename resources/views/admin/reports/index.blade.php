@@ -168,6 +168,10 @@
 @endsection
 
 @push('scripts')
+@if($reportData->isNotEmpty())
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+@endif
 <script>
     document.getElementById('filter').addEventListener('change', function() {
         if(this.value === 'custom') {
@@ -398,6 +402,41 @@
             $('#reports-table').DataTable({
                 responsive: true,
                 autoWidth: false,
+                dom: '<"d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"lBf>rtip',
+                buttons: [{
+                    extend: 'pdfHtml5',
+                    text: 'Export PDF',
+                    className: 'btn btn-danger btn-sm',
+                    title: 'Employee Activity Report',
+                    filename: 'Employee-Activity-Report',
+                    messageTop: @js($employees->get($employeeId, 'All Employees')) + ' | ' +
+                        @js($filter === 'custom' ? $startDate.' to '.$endDate : ($filter === 'daily' ? today()->format('d M Y') : ucfirst($filter))),
+                    orientation: 'landscape',
+                    pageSize: 'A4',
+                    exportOptions: {
+                        modifier: { search: 'applied', page: 'all' },
+                        format: {
+                            body: function (data, row, column, node) {
+                                const cell = node.cloneNode(true);
+                                cell.querySelectorAll('button').forEach(button => button.remove());
+                                cell.querySelectorAll('br, div + div').forEach(element => element.before('\n'));
+                                return cell.textContent.trim().split('\n')
+                                    .map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+                            }
+                        }
+                    },
+                    customize: function (doc) {
+                        doc.pageMargins = [24, 30, 24, 35];
+                        doc.defaultStyle.fontSize = 8;
+                        doc.styles.tableHeader.fontSize = 9;
+                        const table = doc.content.find(item => item.table).table;
+                        table.widths = [48, '*', '*', 92, 48, 59, 75, 72, 43, 43];
+                        table.headerRows = 1;
+                        doc.footer = (page, pages) => ({
+                            text: page + ' / ' + pages, alignment: 'center', fontSize: 8
+                        });
+                    }
+                }],
                 pageLength: 10,
                 lengthMenu: [10, 25, 50, 100]
             });
