@@ -78,6 +78,8 @@
                                 <th rowspan="2" class="align-middle">{{ $groupBy === 'employee' ? 'Employee Name' : 'State' }}</th>
                                 @if($groupBy === 'employee')
                                     <th rowspan="2" class="align-middle">State</th>
+                                    <th rowspan="2" class="align-middle">Total Debit</th>
+                                    <th rowspan="2" class="align-middle">Total Payments</th>
                                 @endif
                                 @foreach($months as $month)
                                     <th colspan="2" class="bg-warning-subtle">{{ $month->format('F') }}</th>
@@ -97,6 +99,10 @@
                                     <td>{{ $row['name'] }}</td>
                                     @if($groupBy === 'employee')
                                         <td>{{ $row['state'] ?: '-' }}</td>
+                                        @foreach(['debit', 'payment'] as $metric)
+                                            @php($annualTotal = round(array_sum(array_column($row['monthly'], $metric)), 2))
+                                            <td class="text-end fw-semibold" data-order="{{ $annualTotal }}">{{ $amountFormatter->format($annualTotal) }}</td>
+                                        @endforeach
                                     @endif
                                     @foreach($months as $month)
                                         @php($monthData = $row['monthly'][$month->format('Y-m')] ?? ['debit' => 0, 'payment' => 0])
@@ -106,7 +112,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ 2 + ($groupBy === 'employee' ? 1 : 0) + ($months->count() * 2) }}" class="text-center text-muted py-4">
+                                    <td colspan="{{ 2 + ($groupBy === 'employee' ? 3 : 0) + ($months->count() * 2) }}" class="text-center text-muted py-4">
                                         No active linked parties or monthly Tally entries found for this financial year.
                                     </td>
                                 </tr>
@@ -121,10 +127,52 @@
 @endsection
 
 @push('scripts')
+@if($groupBy === 'employee' && $rows->isNotEmpty())
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+@endif
 <script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
 <script>
     $(function () {
+        @if($groupBy === 'employee' && $rows->isEmpty())
+            return;
+        @endif
         $('#monthly-party-report-table').DataTable({
+            @if($groupBy === 'employee')
+            dom: '<"d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"lBf>rtip',
+            buttons: [{
+                extend: 'pdfHtml5',
+                text: 'Export PDF',
+                className: 'btn btn-danger btn-sm',
+                title: 'Employee Debit and Payments | April {{ $financialYear }} – March {{ $financialYear + 1 }}',
+                filename: 'Employee-Debit-Payments-{{ $financialYear }}-{{ $financialYear + 1 }}',
+                orientation: 'landscape',
+                pageSize: 'A2',
+                exportOptions: {
+                    modifier: { search: 'applied', page: 'all' },
+                    format: {
+                        header: function (text, index, node) {
+                            // Flatten the two header rows so every amount has its month in the PDF.
+                            if (index < 5) return node.textContent.trim();
+                            const months = @json($months->map->format('M Y')->values());
+                            return months[Math.floor((index - 5) / 2)] + '\n' + (index % 2 ? 'Debit' : 'Payment');
+                        }
+                    }
+                },
+                customize: function (doc) {
+                    doc.pageMargins = [20, 28, 20, 28];
+                    doc.defaultStyle.fontSize = 8;
+                    doc.styles.tableHeader.fontSize = 8;
+                    const table = doc.content.find(item => item.table).table;
+                    table.headerRows = 1;
+                    table.widths = [20, 94, 64, 60, 60, ...Array(24).fill('*')];
+                    table.body.forEach(row => {
+                        row.slice(3).forEach(cell => { cell.alignment = 'right'; });
+                        row[3].bold = row[4].bold = true;
+                    });
+                }
+            }],
+            @endif
             responsive: false,
             scrollX: true,
             autoWidth: false,
