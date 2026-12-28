@@ -30,6 +30,15 @@
                             <option value="custom" {{ $filter == 'custom' ? 'selected' : '' }}>Custom</option>
                         </select>
                     </div>
+                    <div class="col-md-3">
+                        <label for="employee_id" class="form-label fw-bold">Employee</label>
+                        <select name="employee_id" id="employee_id" class="form-select">
+                            <option value="">All Employees</option>
+                            @foreach($employees as $id => $name)
+                                <option value="{{ $id }}" @selected($employeeId == $id)>{{ $name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-md-4 custom-date-fields" style="display: {{ $filter == 'custom' ? 'flex' : 'none' }}; gap: 10px;">
                         <div class="w-50">
                             <label for="start_date" class="form-label fw-bold">Start Date</label>
@@ -40,7 +49,7 @@
                             <input type="date" name="end_date" id="end_date" class="form-control" value="{{ request('end_date') }}">
                         </div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-2">
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="fas fa-filter me-2"></i> Apply Filter
                         </button>

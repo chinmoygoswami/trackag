@@ -15,7 +15,9 @@ class ReportController extends Controller
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
         
-        $query = User::with([
+        $employeeId = $request->validate(['employee_id' => 'nullable|integer|min:1'])['employee_id'] ?? null;
+        $eligibleUsers = User::whereNotIn('user_level', ['master_admin', 'sub_admin', 'company_admin']);
+        $query = (clone $eligibleUsers)->with([
             'reportingManager',
             'trips' => function($q) use ($filter) {
                 $this->applyDateFilter($q, $filter, 'trip_date');
@@ -40,7 +42,7 @@ class ReportController extends Controller
                 $this->applyDateFilter($q, $filter, 'created_at');
             }
         ])
-        ->whereNotIn('user_level', ['master_admin', 'sub_admin', 'company_admin'])
+        ->when($employeeId, fn ($query) => $query->whereKey($employeeId))
         ->whereHas('trips', function($q) use ($filter) {
             $this->applyDateFilter($q, $filter, 'trip_date');
         });
@@ -167,7 +169,9 @@ class ReportController extends Controller
             return response()->stream($callback, 200, $headers);
         }
 
-        return view('admin.reports.index', compact('reportData', 'filter', 'startDate', 'endDate'));
+        $employees = $eligibleUsers->orderBy('name')->pluck('name', 'id');
+
+        return view('admin.reports.index', compact('employees', 'employeeId', 'reportData', 'filter', 'startDate', 'endDate'));
     }
 
     private function applyDateFilter($query, $filter, $column)
