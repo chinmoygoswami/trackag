@@ -35,7 +35,7 @@ class PartyOutstandingAgeingController extends Controller
             : User::where('reporting_to', $user->id)->pluck('id')->push($user->id)->all();
 
         $customers = Customer::with(['user:id,name,state_id', 'user.state:id,name', 'state:id,name'])
-            ->where('type', 'web')->where('is_active', 1)
+            ->where('type', 'mobile')->where('is_active', 1)
             ->get(['id', 'party_code', 'agro_name', 'user_id', 'state_id']);
 
         $schema = $model->getConnection()->getSchemaBuilder();

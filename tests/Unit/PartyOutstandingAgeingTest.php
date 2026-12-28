@@ -43,6 +43,19 @@ class PartyOutstandingAgeingTest extends TestCase
         self::assertSame([5000000, 0, 2500000, 0, 30000000, 0, 12500000], $rows[0]['buckets']);
     }
 
+    public function test_new_party_without_code_uses_unique_name_and_assigned_employee(): void
+    {
+        $party = $this->customer();
+        $party->party_code = null;
+        $invoice = $this->invoice(31, '22.50', ['party_name' => ' abc   agro center ']);
+        $rows = $this->rows([$invoice], [$party], [7]);
+        self::assertSame('ABC Agro Center', $rows[0]['party']);
+        self::assertSame('Chinmoy', $rows[0]['employee']);
+        self::assertSame(2250, $rows[0]['pending']);
+        self::assertSame([], $this->rows([$invoice], [$party], [8]));
+        self::assertSame([], $this->rows([$invoice], [$party, $this->customer(8)], [7]));
+    }
+
     public function test_boundaries_and_years(): void
     {
         $invoices = array_map(fn ($days) => $this->invoice($days), [0,30,31,60,61,90,91,120,121,150,151,180,181]);

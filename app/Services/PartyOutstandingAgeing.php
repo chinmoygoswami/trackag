@@ -27,7 +27,13 @@ class PartyOutstandingAgeing
         foreach ($invoices as $invoice) {
             $code = trim((string) $invoice->master_id);
             $name = $this->normalize($invoice->party_name);
-            $customer = $code !== '' ? ($codes[$code] ?? null) : ($names[$name] ?? null);
+            // New Party records can have an assigned employee but no Tally code.
+            $customer = $names[$name] ?? null;
+            if ($code !== '' && array_key_exists($code, $codes)) {
+                $customer = $codes[$code];
+            } elseif ($code !== '' && trim((string) $customer?->party_code) !== '') {
+                $customer = null;
+            }
             if ($employeeIds !== null && (! $customer || ! in_array($customer->user_id, $employeeIds))) {
                 continue;
             }

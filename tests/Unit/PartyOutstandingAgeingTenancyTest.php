@@ -47,7 +47,7 @@ class PartyOutstandingAgeingTenancyTest extends TestCase
                 $db = $this->getDatabaseName();
                 $row = match (true) {
                     str_contains($query, 'reporting_to') => ['id' => 2],
-                    str_contains($query, 'from `customers`') => ['id' => 1, 'user_id' => 2, 'party_code' => '007', 'agro_name' => $db.' party', 'state_id' => 3],
+                    str_contains($query, 'from `customers`') && in_array('mobile', $bindings, true) => ['id' => 1, 'user_id' => 2, 'party_code' => '007', 'agro_name' => $db.' party', 'state_id' => 3],
                     str_contains($query, 'from `users`') => ['id' => 2, 'name' => $db.' employee', 'state_id' => 3],
                     str_contains($query, 'from `states`') => ['id' => 3, 'name' => $db.' state'],
                     default => throw new \RuntimeException($query),
