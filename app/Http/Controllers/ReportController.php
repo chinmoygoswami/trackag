@@ -16,9 +16,10 @@ class ReportController extends Controller
         $endDate = $request->input('end_date');
         
         $employeeId = $request->validate(['employee_id' => 'nullable|integer|min:1'])['employee_id'] ?? null;
+        $dailyBreakdown = $employeeId && $filter === 'custom' && $request->filled(['start_date', 'end_date']);
         $eligibleUsers = User::whereNotIn('user_level', ['master_admin', 'sub_admin', 'company_admin']);
         $query = (clone $eligibleUsers)->with([
-            'reportingManager',
+            'reportingManager', 'state',
             'trips' => function($q) use ($filter) {
                 $this->applyDateFilter($q, $filter, 'trip_date');
             },
@@ -42,50 +43,18 @@ class ReportController extends Controller
                 $this->applyDateFilter($q, $filter, 'created_at');
             }
         ])
-        ->when($employeeId, fn ($query) => $query->whereKey($employeeId))
-        ->whereHas('trips', function($q) use ($filter) {
-            $this->applyDateFilter($q, $filter, 'trip_date');
-        });
+        ->when($employeeId, fn ($query) => $query->whereKey($employeeId));
+
+        if (! $dailyBreakdown) {
+            $query->whereHas('trips', function ($q) use ($filter) {
+                $this->applyDateFilter($q, $filter, 'trip_date');
+            });
+        }
 
         $users = $query->get();
-
-        $reportData = $users->map(function($user) use ($filter) {
-            $trip = $user->trips->first(); // Assuming one trip per day or aggregating
-            $workingHrs = 0;
-            if ($trip && $trip->start_time && $trip->end_time) {
-                $start = Carbon::parse($trip->start_time);
-                $end = Carbon::parse($trip->end_time);
-                
-                // Use absolute value to prevent negative hours if start/end are parsed incorrectly
-                $workingHrs = round(abs($start->diffInMinutes($end)) / 60, 2);
-            }
-
-            return [
-                'user_id' => $user->id,
-                'trip_id' => $trip ? $trip->id : null,
-                'date' => $trip && $trip->trip_date ? Carbon::parse($trip->trip_date)->format('d/m/Y') : Carbon::now()->format('d/m/Y'),
-                'state' => $user->state ? $user->state->name : 'N/A',
-                'employee_name' => $user->name,
-                'reporting_to' => $user->reportingManager->name ?? 'N/A',
-                'punch_in' => $trip ? $trip->start_time : 'N/A',
-                'punch_out' => $trip ? $trip->end_time : 'N/A',
-                'working_hrs' => $workingHrs,
-                'tour_plan' => $trip ? $trip->place_to_visit : 'N/A',
-                'travel_km' => $user->trips->sum(function($t) { return max(0, (float) $t->end_km - (float) $t->starting_km); }),
-                'visit_party_count' => $user->partyVisits->count(),
-                'new_party_count' => $user->customers->count(),
-                'new_parties' => $user->customers, // For the modal
-                'order_count' => $user->orders->count(),
-                'order_amount' => $user->orders->flatMap->items->sum('grand_total'),
-                'payment_collection' => $user->partyPayments->sum('amount'),
-                'farmer_download' => 0, // Placeholder
-                'field_demo' => $user->farmVisits->count(),
-                'visited_parties' => $user->partyVisits, // For the modal
-                'orders_list' => $user->orders, // For the modal
-                'payments_list' => $user->partyPayments, // For the modal
-                'farm_visits_list' => $user->farmVisits // For the modal
-            ];
-        });
+        $reportData = $dailyBreakdown
+            ? $users->toBase()->flatMap(fn (User $user) => $this->dailyRows($user))
+            : $users->map(fn (User $user) => $this->activityRow($user));
 
         if (request()->has('export') && request('export') == 'csv') {
             $headers = [
@@ -172,6 +141,82 @@ class ReportController extends Controller
         $employees = $eligibleUsers->orderBy('name')->pluck('name', 'id');
 
         return view('admin.reports.index', compact('employees', 'employeeId', 'reportData', 'filter', 'startDate', 'endDate'));
+    }
+
+    private function dailyRows(User $user): array
+    {
+        // Use the same date fields as the range query, including days without a trip.
+        $byDate = [];
+        $dates = [];
+        foreach ([
+            'trips' => 'trip_date',
+            'partyVisits' => 'visited_date',
+            'customers' => 'created_at',
+            'orders' => 'created_at',
+            'partyPayments' => 'payment_date',
+            'farmVisits' => 'created_at',
+        ] as $relation => $column) {
+            $byDate[$relation] = $user->{$relation}->groupBy(
+                fn ($record) => Carbon::parse($record->{$column})->toDateString()
+            );
+            foreach ($byDate[$relation]->keys() as $date) {
+                $dates[$date] = true;
+            }
+        }
+
+        ksort($dates);
+        $rows = [];
+        foreach ($dates as $date => $_) {
+            $day = clone $user;
+            foreach ($byDate as $relation => $groups) {
+                $day->setRelation($relation, $groups->get($date, collect()));
+            }
+            $rows[] = $this->activityRow($day, $date);
+        }
+
+        return $rows;
+    }
+
+    private function activityRow(User $user, ?string $date = null): array
+    {
+        $trip = $user->trips->first();
+        $workingHrs = 0;
+        if ($trip && $trip->start_time && $trip->end_time) {
+            $start = Carbon::parse($trip->start_time);
+            $end = Carbon::parse($trip->end_time);
+
+            // Use absolute value to prevent negative hours if start/end are parsed incorrectly
+            $workingHrs = round(abs($start->diffInMinutes($end)) / 60, 2);
+        }
+
+        $activityDate = Carbon::parse($date ?? $trip?->trip_date);
+
+        return [
+            'user_id' => $user->id,
+            'trip_id' => $trip ? $trip->id : null,
+            'date' => $activityDate->format('d/m/Y'),
+            'sort_date' => $activityDate->toDateString(),
+            'state' => $user->state ? $user->state->name : 'N/A',
+            'employee_name' => $user->name,
+            'reporting_to' => $user->reportingManager->name ?? 'N/A',
+            'punch_in' => $trip ? $trip->start_time : 'N/A',
+            'punch_out' => $trip ? $trip->end_time : 'N/A',
+            'working_hrs' => $workingHrs,
+            'tour_plan' => $trip ? $trip->place_to_visit : 'N/A',
+            'travel_km' => $user->trips->sum(function($t) { return max(0, (float) $t->end_km - (float) $t->starting_km); }),
+            'visit_party_count' => $user->partyVisits->count(),
+            'new_party_count' => $user->customers->count(),
+            'new_parties' => $user->customers, // For the modal
+            'order_count' => $user->orders->count(),
+            'order_amount' => $user->orders->flatMap->items->sum('grand_total'),
+            'payment_collection' => $user->partyPayments->sum('amount'),
+            'farmer_download' => 0, // Placeholder
+            'field_demo' => $user->farmVisits->count(),
+            'visited_parties' => $user->partyVisits, // For the modal
+            'orders_list' => $user->orders, // For the modal
+            'payments_list' => $user->partyPayments, // For the modal
+            'farm_visits_list' => $user->farmVisits // For the modal
+        ];
     }
 
     private function applyDateFilter($query, $filter, $column)

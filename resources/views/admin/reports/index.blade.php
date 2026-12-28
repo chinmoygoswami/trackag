@@ -77,7 +77,7 @@
                     <tbody>
                         @forelse($reportData as $data)
                         <tr>
-                            <td>{{ $data['date'] }}</td>
+                            <td data-order="{{ $data['sort_date'] }}">{{ $data['date'] }}</td>
                             <td>
                                 {{ $data['state'] }}<br>
                                 <small class="text-muted">Tour: {{ $data['tour_plan'] }}</small>
