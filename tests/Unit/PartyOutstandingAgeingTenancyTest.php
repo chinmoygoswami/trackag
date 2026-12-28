@@ -59,7 +59,7 @@ class PartyOutstandingAgeingTenancyTest extends TestCase
             public function cursor($query, $bindings = [], $useReadPdo = true)
             {
                 yield (object) ['financial_year' => '2026-27', 'master_id' => '007', 'party_name' => 'Old name',
-                    'overdue_by' => 31, 'pending_amount' => $this->getDatabaseName() === 'company_a' ? '10.00' : '30.00'];
+                    'invoice_date' => today()->subDays(31)->toDateString(), 'pending_amount' => $this->getDatabaseName() === 'company_a' ? '10.00' : '30.00'];
             }
         });
         foreach (['mysql', 'tenant'] as $name) {

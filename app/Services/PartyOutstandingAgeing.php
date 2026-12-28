@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 
 class PartyOutstandingAgeing
 {
-    public const BUCKETS = ['0–30', '31–60', '61–90', '91–120', '121–150', '151–180', '>180'];
+    public const BUCKETS = ['1–30', '31–60', '61–90', '91–120', '121–150', '151–180', '>180'];
 
     public function rows(iterable $invoices, iterable $customers, ?array $employeeIds, CarbonImmutable $today): array
     {
@@ -50,7 +50,7 @@ class PartyOutstandingAgeing
                 'buckets' => array_fill(0, count(self::BUCKETS), 0),
             ];
 
-            $days = $invoice->overdue_by ?? CarbonImmutable::parse($invoice->due_on ?? $invoice->invoice_date, $today->timezone)->startOfDay()
+            $days = CarbonImmutable::parse($invoice->invoice_date, $today->timezone)->startOfDay()
                 ->diffInDays($today, false);
             $bucket = min(6, intdiv(max(0, (int) $days - 1), 30));
             // The source decimal has two places. Sum integer paise to preserve credits and cents.

@@ -8,11 +8,12 @@ use PHPUnit\Framework\TestCase;
 
 class PartyOutstandingAgeingTest extends TestCase
 {
-    private function invoice(?int $days, string $amount = '1.00', array $fields = []): object
+    private function invoice(int $days, string $amount = '1.00', array $fields = []): object
     {
         return (object) ($fields + [
             'master_id' => '007', 'party_name' => 'Previous name', 'financial_year' => '2026-2027',
-            'overdue_by' => $days, 'pending_amount' => $amount, 'due_on' => null, 'invoice_date' => '2026-10-01',
+            'pending_amount' => $amount,
+            'invoice_date' => CarbonImmutable::parse('2026-12-01')->subDays($days)->toDateString(),
         ]);
     }
 
@@ -65,11 +66,11 @@ class PartyOutstandingAgeingTest extends TestCase
         self::assertSame([200,200,200,200,200,200,100], $rows[0]['buckets']);
     }
 
-    public function test_missing_days_and_signed_amounts(): void
+    public function test_invoice_date_controls_age_even_with_conflicting_due_dates_and_overdue_days(): void
     {
         $rows = $this->rows([
-            $this->invoice(null, '-0.25'), $this->invoice(null, '1.50', ['due_on' => '2026-12-10']),
-            $this->invoice(null, '0.10', ['due_on' => '2026-11-01']),
+            $this->invoice(61, '-0.25', ['overdue_by' => 0, 'due_on' => '2026-12-10']), $this->invoice(1, '1.50', ['overdue_by' => 181, 'due_on' => '2026-01-01']),
+            $this->invoice(-1, '0.10'),
         ], []);
         self::assertSame([160,0,-25,0,0,0,0], $rows[0]['buckets']);
         self::assertSame(135, $rows[0]['pending']);

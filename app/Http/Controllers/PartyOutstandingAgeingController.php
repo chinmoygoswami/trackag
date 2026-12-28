@@ -39,17 +39,19 @@ class PartyOutstandingAgeingController extends Controller
             ->get(['id', 'party_code', 'agro_name', 'user_id', 'state_id']);
 
         $schema = $model->getConnection()->getSchemaBuilder();
+        $today = CarbonImmutable::today();
         $rows = [];
         if ($schema->hasTable($model->getTable())) {
             $invoices = $model->newQuery()
-                ->select(['financial_year', 'party_name', 'invoice_date', 'pending_amount', 'due_on', 'overdue_by'])
+                ->select(['financial_year', 'party_name', 'invoice_date', 'pending_amount'])
                 ->selectRaw($schema->hasColumn($model->getTable(), 'master_id') ? 'master_id' : 'NULL as master_id')
                 ->orderByDesc('id')->cursor();
-            $rows = $report->rows($invoices, $customers, $employeeIds, CarbonImmutable::today());
+            $rows = $report->rows($invoices, $customers, $employeeIds, $today);
         }
 
         return view('admin.party.outstanding-ageing', [
             'rows' => $rows,
+            'today' => $today,
             'buckets' => PartyOutstandingAgeing::BUCKETS,
         ]);
     }
