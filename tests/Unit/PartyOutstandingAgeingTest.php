@@ -44,7 +44,7 @@ class PartyOutstandingAgeingTest extends TestCase
         self::assertSame([5000000, 0, 2500000, 0, 30000000, 0, 12500000], $rows[0]['buckets']);
     }
 
-    public function test_new_party_without_code_uses_unique_name_and_assigned_employee(): void
+    public function test_customer_without_code_uses_unique_name_and_assigned_employee(): void
     {
         $party = $this->customer();
         $party->party_code = null;
