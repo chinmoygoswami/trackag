@@ -27,7 +27,6 @@
                         @endforeach
                         <div class="col-sm-auto"><button id="clear-ageing" class="btn btn-outline-secondary">Reset filters</button></div>
                     </div>
-                    <p class="small text-muted">Pending amounts are grouped by days since the invoice date as of {{ $today->format('d M Y') }}. The 1–30 column also includes invoices dated today or later.</p>
                     <div class="table-responsive">
                         <table id="ageing" class="table table-bordered table-hover align-middle text-nowrap w-100">
                             <thead class="table-light">

@@ -2,7 +2,9 @@
 
 namespace Tests\Unit;
 
+use App\Http\Controllers\Api\PartyOutstandingReportController;
 use App\Http\Controllers\PartyOutstandingAgeingController;
+use App\Http\Middleware\TenantAuthenticate;
 use App\Http\Middleware\EnsureTenantDatabase;
 use App\Models\Tenant;
 use App\Models\User;
@@ -104,6 +106,51 @@ class PartyOutstandingAgeingTenancyTest extends TestCase
         DB::purge('tenant');
 
         return $request;
+    }
+
+    public function test_mobile_report_route_and_filtered_tenant_results(): void
+    {
+        $route = $this->app['router']->getRoutes()->match(Request::create('/api/admin/party-outstanding-report', 'POST'));
+        self::assertContains(TenantAuthenticate::class, $route->gatherMiddleware());
+        self::assertContains('permission:view_order', $route->gatherMiddleware());
+        $controller = new PartyOutstandingReportController;
+        foreach (['company_a' => '10.00', 'company_b' => '30.00'] as $db => $expected) {
+            $request = $this->requestFor($db);
+            $request->merge(['state_id' => 3, 'user_id' => 2, 'party_id' => 1, 'search' => 'PARTY', 'financial_year' => '2026-27']);
+            $data = $controller($request, new PartyOutstandingAgeing)->getData(true)['data'];
+            self::assertSame($db.' party', $data['records'][0]['party_name']);
+            self::assertSame('007', $data['records'][0]['master_id']);
+            self::assertSame($expected, $data['records'][0]['days_31_60']);
+            self::assertSame($expected, $data['grand_total']['pending_amount']);
+            $request->merge(['user_id' => 999]);
+            $empty = $controller($request, new PartyOutstandingAgeing)->getData(true)['data'];
+            self::assertSame([], $empty['records']);
+            self::assertSame('0.00', $empty['grand_total']['pending_amount']);
+        }
+    }
+
+    public function test_mobile_totals_cover_all_filtered_pages(): void
+    {
+        $request = $this->requestFor('company_a');
+        $request->merge(['page' => 2, 'per_page' => 1, 'state_id' => 3]);
+        $report = $this->createMock(PartyOutstandingAgeing::class);
+        $row = ['year' => '2026-27', 'master_id' => '007', 'party_id' => 1, 'party' => 'ABC',
+            'employee_id' => 2, 'employee' => 'Sales', 'state_id' => 3, 'state' => 'Gujarat',
+            'pending' => 100, 'buckets' => [100, 0, 0, 0, 0, 0, 0]];
+        $report->method('forUser')->willReturn([$row, ['pending' => -5, 'buckets' => [-5, 0, 0, 0, 0, 0, 0]] + $row, ['state_id' => 4] + $row]);
+        $data = (new PartyOutstandingReportController)($request, $report)->getData(true)['data'];
+        self::assertSame(2, $data['pagination']['total']);
+        self::assertSame(2, $data['records'][0]['sr_no']);
+        self::assertSame('-0.05', $data['records'][0]['pending_amount']);
+        self::assertSame('0.95', $data['grand_total']['days_1_30']);
+    }
+
+    public function test_mobile_report_rejects_mismatched_database(): void
+    {
+        $request = $this->requestFor('company_a');
+        config(['database.connections.tenant.database' => 'company_b']);
+        $this->expectException(HttpException::class);
+        (new PartyOutstandingReportController)($request, new PartyOutstandingAgeing);
     }
 
     public function test_same_ids_on_separate_databases_never_mix(): void

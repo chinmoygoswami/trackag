@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "Party Outstanding Ageing Report",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "company_code",
+      "value": "testing1"
+    },
+    {
+      "key": "mobile_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Party outstanding report",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Company-Code",
+            "value": "{{company_code}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{mobile_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{base_url}}/api/admin/party-outstanding-report",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"financial_year\": null,\n  \"state_id\": null,\n  \"user_id\": null,\n  \"party_id\": null,\n  \"search\": \"\",\n  \"page\": 1,\n  \"per_page\": 50\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Use a mobile token with view_order permission. All filters are optional. Financial year matches the stored Tally value exactly. Page size is 1\u2013100. Grand totals include every matching page."
+      },
+      "response": [
+        {
+          "name": "Example success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Company-Code",
+                "value": "{{company_code}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{mobile_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/admin/party-outstanding-report",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"financial_year\": null,\n  \"state_id\": null,\n  \"user_id\": null,\n  \"party_id\": null,\n  \"search\": \"\",\n  \"page\": 1,\n  \"per_page\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use a mobile token with view_order permission. All filters are optional. Financial year matches the stored Tally value exactly. Page size is 1\u2013100. Grand totals include every matching page."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"status\": true,\n  \"message\": \"Party outstanding report fetched successfully\",\n  \"data\": {\n    \"as_of_date\": \"2026-12-28\",\n    \"records\": [\n      {\n        \"sr_no\": 1,\n        \"financial_year\": \"2026-2027\",\n        \"master_id\": \"10045\",\n        \"party_id\": 125,\n        \"party_name\": \"ABC Agro Center\",\n        \"employee_id\": 15,\n        \"employee_name\": \"Chinmoy\",\n        \"state_id\": 12,\n        \"state_name\": \"Gujarat\",\n        \"pending_amount\": \"500000.00\",\n        \"days_1_30\": \"50000.00\",\n        \"days_31_60\": \"0.00\",\n        \"days_61_90\": \"25000.00\",\n        \"days_91_120\": \"0.00\",\n        \"days_121_150\": \"300000.00\",\n        \"days_151_180\": \"0.00\",\n        \"days_above_180\": \"125000.00\"\n      }\n    ],\n    \"grand_total\": {\n      \"pending_amount\": \"500000.00\",\n      \"days_1_30\": \"50000.00\",\n      \"days_31_60\": \"0.00\",\n      \"days_61_90\": \"25000.00\",\n      \"days_91_120\": \"0.00\",\n      \"days_121_150\": \"300000.00\",\n      \"days_151_180\": \"0.00\",\n      \"days_above_180\": \"125000.00\"\n    },\n    \"pagination\": {\n      \"current_page\": 1,\n      \"per_page\": 50,\n      \"total\": 1,\n      \"last_page\": 1\n    }\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

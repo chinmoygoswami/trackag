@@ -2,6 +2,10 @@
 @section('title', 'Party Outstanding | Trackag')
 
 @section('content')
+@php
+    $amountFormatter = new \NumberFormatter('en_IN', \NumberFormatter::DECIMAL);
+    $amountFormatter->setAttribute(\NumberFormatter::FRACTION_DIGITS, 2);
+@endphp
 <main class="app-main">
     <div class="app-content-header py-3 bg-light border-bottom">
         <div class="container-fluid px-4">
@@ -56,6 +60,7 @@
                                 <th class="text-end">Pending Amt</th>
                                 <th>Due on</th>
                                 <th>Over Due by</th>
+                                <th>Updated At</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -68,15 +73,16 @@
                                 <td>{{ $record->invoice_no }}</td>
                                 <td>{{ $record->party_name }}</td>
                                 <td>{{ $record->bill_type }}</td>
-                                <td class="text-end" data-order="{{ $record->bill_amount }}">{{ number_format($record->bill_amount, 2) }}</td>
-                                <td class="text-end" data-order="{{ $record->credit_amount }}">{{ number_format($record->credit_amount, 2) }}</td>
-                                <td class="text-end" data-order="{{ $record->pending_amount }}">{{ number_format($record->pending_amount, 2) }}</td>
+                                <td class="text-end" data-order="{{ $record->bill_amount }}">{{ $amountFormatter->format($record->bill_amount) }}</td>
+                                <td class="text-end" data-order="{{ $record->credit_amount }}">{{ $amountFormatter->format($record->credit_amount) }}</td>
+                                <td class="text-end" data-order="{{ $record->pending_amount }}">{{ $amountFormatter->format($record->pending_amount) }}</td>
                                 <td data-order="{{ $record->due_on?->format('Y-m-d') }}">{{ $record->due_on?->format('d-m-Y') ?? '—' }}</td>
                                 <td data-order="{{ $record->overdue_by }}">{{ $record->overdue_by === null ? '—' : $record->overdue_by . ' days' }}</td>
+                                <td class="text-nowrap" data-order="{{ $record->updated_at?->timestamp }}">{{ $record->updated_at?->format('d-m-Y H:i:s') ?? '—' }}</td>
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="12" class="text-center text-muted py-4">No data available</td>
+                                <td colspan="13" class="text-center text-muted py-4">No data available</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -90,6 +96,10 @@
 @endsection
 
 @push('scripts')
+@if($records->isNotEmpty())
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+@endif
 <script>
 $(document).ready(function() {
     var recordsCount = @json($records->count());
@@ -127,6 +137,26 @@ $(document).ready(function() {
                     text: '<i class="fas fa-file-csv"></i> Export CSV',
                     className: 'btn btn-success btn-sm mb-2',
                     exportOptions: { columns: ':not(:first-child)' }
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="fas fa-file-pdf"></i> Export PDF',
+                    className: 'btn btn-danger btn-sm mb-2',
+                    title: 'Party Outstanding',
+                    orientation: 'landscape',
+                    pageSize: 'A3',
+                    exportOptions: { columns: ':not(:first-child)', modifier: { search: 'applied', page: 'all' } },
+                    customize: function (doc) {
+                        doc.defaultStyle.fontSize = 9;
+                        doc.styles.tableHeader.fontSize = 10;
+                        const table = doc.content.find(item => item.table).table;
+                        table.headerRows = 1;
+                        table.widths = [38, 66, 66, 94, '*', 66, 94, 94, 94, 66, 58, 104];
+                        table.body.forEach(row => {
+                            // Amount columns after excluding the selection checkbox.
+                            [6, 7, 8].forEach(index => { row[index].alignment = 'right'; });
+                        });
+                    }
                 }
             ],
             order: [],
