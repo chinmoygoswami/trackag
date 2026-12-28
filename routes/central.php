@@ -209,6 +209,8 @@ Route::middleware(['web'])->group(function () {
                     Route::post('payment-collection-plan/bulk-review', 'bulkReview')->name('payment-collection-plan.bulk-review');
                     Route::patch('payment-collection-plan/{plan}/review', 'review')->whereNumber('plan')->name('payment-collection-plan.review');
                 });
+            Route::get('party-outstanding-report', \App\Http\Controllers\PartyOutstandingAgeingController::class)
+                ->middleware('permission:view_order')->name('reports.party-outstanding');
             Route::get('party-monthly-employee-report', [PartyMonthlyCollectionReportController::class, 'employees'])->name('party.monthly.employee-report');
             Route::get('party-monthly-state-report', [PartyMonthlyCollectionReportController::class, 'states'])->name('party.monthly.state-report');
             

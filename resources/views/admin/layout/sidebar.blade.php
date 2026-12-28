@@ -476,7 +476,7 @@
 
                 @php
                     $reportsActive = request()->is('admin/product-monthwise-report/*', 'admin/order-report*', 'admin/farmer-order-report*')
-                        || request()->routeIs('party.monthly.employee-report', 'party.monthly.state-report');
+                        || request()->routeIs('reports.party-outstanding', 'party.monthly.employee-report', 'party.monthly.state-report');
                 @endphp
                 {{-- Reports --}}
 
@@ -488,6 +488,11 @@
                     </a>
                     <ul class="nav nav-treeview" style="{{ $reportsActive ? 'display:block;' : '' }}">
                         @can('view_order')
+                        <li class="nav-item">
+                            <a href="{{ route('reports.party-outstanding') }}" class="nav-link {{ request()->routeIs('reports.party-outstanding') ? 'active' : '' }}">
+                                <i class="bi bi-hourglass-split me-2"></i><p>Party Outstanding Ageing</p>
+                            </a>
+                        </li>
                         @foreach(['party' => 'Party', 'employee' => 'Employee', 'state' => 'State'] as $dimension => $caption)
                         <li class="nav-item">
                             <a href="{{ route('reports.monthly-products', ['dimension' => $dimension]) }}" class="nav-link {{ request()->is('admin/product-monthwise-report/'.$dimension) ? 'active' : '' }}">
